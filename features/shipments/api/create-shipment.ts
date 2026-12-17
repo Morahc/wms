@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 const shipmentInputSchema = z.object({
-  type: z.enum(["transfer", "customer_transfer"], {
+  type: z.enum(["transfer", "customer_order"], {
     message: "Shipment type is required",
   }),
   originLocation: z.string().min(1, {
@@ -30,12 +30,29 @@ const shipmentInputSchema = z.object({
     }),
 });
 
-export const createTransferShipmentInputSchema = z.object({
-  ...shipmentInputSchema.shape,
-  destinationLocation: z.string().min(1, {
-    message: "Destination location is required",
-  }),
-});
+type ShipmentDates = { estimatedShipDate: string; estimatedDeliveryDate: string };
+
+// Dates come from <input type="date"> as YYYY-MM-DD, so string comparison orders them correctly
+const isDeliveryOnOrAfterShipDate = ({ estimatedShipDate, estimatedDeliveryDate }: ShipmentDates) =>
+  !estimatedShipDate || !estimatedDeliveryDate || estimatedDeliveryDate >= estimatedShipDate;
+
+const deliveryDateIssue = {
+  message: "Estimated Delivery Date can't be before the Ship Date",
+  path: ["estimatedDeliveryDate"],
+};
+
+export const createTransferShipmentInputSchema = z
+  .object({
+    ...shipmentInputSchema.shape,
+    destinationLocation: z.string().min(1, {
+      message: "Destination location is required",
+    }),
+  })
+  .refine((s) => !s.originLocation || s.destinationLocation !== s.originLocation, {
+    message: "Destination must be different from the origin",
+    path: ["destinationLocation"],
+  })
+  .refine(isDeliveryOnOrAfterShipDate, deliveryDateIssue);
 
 export const createCustomerShipmentInputSchema = z.object({
   ...shipmentInputSchema.shape,
@@ -48,12 +65,9 @@ export const createCustomerShipmentInputSchema = z.object({
   shippingMethod: z.string().min(1, {
     message: "Shipping Method is required",
   }),
-  shippingCost: z.coerce.number<number>().gt(1, {
-    message: "Shipping Cost is required",
-  }),
-  handlingFee: z.coerce.number<number>().gt(1, {
-    message: "Handling Fee is required",
-  }),
+  // 0 is valid: free shipping / no handling fee
+  shippingCost: z.coerce.number<number>().nonnegative("Shipping Cost can't be negative"),
+  handlingFee: z.coerce.number<number>().nonnegative("Handling Fee can't be negative"),
   requiresSignature: z.boolean(),
   customerInfo: z.object({
     name: z.string().min(1, { message: "Customer name is required" }),
@@ -67,7 +81,7 @@ export const createCustomerShipmentInputSchema = z.object({
       country: z.string().min(1, { message: "Country is required" }),
     }),
   })
-});
+}).refine(isDeliveryOnOrAfterShipDate, deliveryDateIssue);
 
 export type CreateTransferShipmentInput = z.TypeOf<typeof createTransferShipmentInputSchema>;
 export type CreateCustomerShipmentInput = z.TypeOf<typeof createCustomerShipmentInputSchema>;

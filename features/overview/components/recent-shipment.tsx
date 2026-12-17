@@ -1,74 +1,63 @@
 "use client";
 
-import { TrendingUp } from "lucide-react";
 import { Pie, PieChart } from "recharts";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart";
-
-export const description = "A pie chart with no separator";
-
-const chartData = [
-  { browser: "Delivered", count: 275, fill: "var(--chart-3)" },
-  { browser: "In Transit", count: 200, fill: "var(--chart-2)" },
-  { browser: "Pending", count: 187, fill: "var(--chart-4)" },
-  { browser: "Cancelled", count: 34, fill: "var(--chart-1)" },
-];
+import { shipmentsByStatus, shipmentsThisMonth } from "../data";
 
 const chartConfig = {
-  count: {
-    label: "Count",
-  },
-  chrome: {
-    label: "Delivered",
-    color: "var(--chart-3)",
-  },
-  safari: {
-    label: "In Transit",
-    color: "var(--chart-2)",
-  },
-  firefox: {
-    label: "Pending",
-    color: "var(--chart-4)",
-  },
-  cancelled: {
-    label: "Cancelled",
-    color: "var(--chart-1)",
-  },
+  count: { label: "Shipments" },
+  delivered: { label: "Delivered", color: "var(--chart-3)" },
+  in_transit: { label: "In transit", color: "var(--chart-1)" },
+  pending: { label: "Pending", color: "var(--chart-4)" },
+  cancelled: { label: "Cancelled", color: "var(--chart-5)" },
 } satisfies ChartConfig;
 
 export default function RecentShipment() {
   return (
-    <Card className="flex flex-col md:col-span-2">
-      <CardHeader className="items-center pb-0">
-        <CardTitle>Recent Shipments</CardTitle>
-        <CardDescription>Latest shipment updates</CardDescription>
+    <Card className="flex flex-col lg:col-span-2">
+      <CardHeader>
+        <CardTitle>Shipments by status</CardTitle>
+        <CardDescription>This month</CardDescription>
       </CardHeader>
-      <CardContent className="flex-1 pb-0">
-        <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-[250px]">
-          <PieChart>
-            <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
-            <Pie data={chartData} dataKey="count" nameKey="browser" stroke="0" />
-          </PieChart>
-        </ChartContainer>
-      </CardContent>
-      <CardFooter className="flex-col gap-2 text-sm">
-        <div className="flex items-center gap-2 leading-none font-medium">
-          Trending up by 5.2% this month <TrendingUp className="h-4 w-4" />
+      <CardContent className="flex flex-1 flex-col justify-center gap-6">
+        <div className="relative mx-auto aspect-square w-full max-w-[220px]">
+          <ChartContainer config={chartConfig} className="aspect-square w-full">
+            <PieChart>
+              <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel nameKey="status" />} />
+              <Pie
+                data={shipmentsByStatus}
+                dataKey="count"
+                nameKey="status"
+                innerRadius="62%"
+                paddingAngle={2}
+                stroke="0"
+              />
+            </PieChart>
+          </ChartContainer>
+          <div className="pointer-events-none absolute inset-0 grid place-content-center text-center">
+            <span className="font-display text-2xl font-extrabold">{shipmentsThisMonth}</span>
+            <span className="text-xs text-muted-foreground">shipments</span>
+          </div>
         </div>
-      </CardFooter>
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+          {shipmentsByStatus.map(({ status, count, fill }) => (
+            <li key={status} className="flex items-center gap-2">
+              <span className="size-2.5 shrink-0 rounded-[3px]" style={{ background: fill }} />
+              <span className="text-muted-foreground">
+                {chartConfig[status as keyof typeof chartConfig].label}
+              </span>
+              <span className="ml-auto font-mono text-xs font-medium">{count}</span>
+            </li>
+          ))}
+        </ul>
+      </CardContent>
     </Card>
   );
 }

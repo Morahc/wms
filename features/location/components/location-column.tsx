@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCopyToClipboard } from "usehooks-ts";
 import { ColumnDef } from "@tanstack/react-table";
-import { CopyIcon, Ellipsis, SquarePen, Trash, View } from "lucide-react";
+import { Ellipsis, SquarePen, Trash, View } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -15,10 +14,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Location } from "@/types/api";
-import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { facetedFilterFn } from "@/components/shared/data-table";
 import { useLocation } from "../context/location-context";
-import { toast } from "sonner";
+import { CopyButton } from "@/components/shared/copy-button";
 
 export const columns: ColumnDef<Location>[] = [
   {
@@ -31,12 +30,13 @@ export const columns: ColumnDef<Location>[] = [
     cell: ({ row: { original } }) => {
       const { code } = original;
 
-      return <Badge>{code}</Badge>;
+      return <Badge variant={"code"}>{code}</Badge>;
     },
   },
   {
     accessorKey: "type",
     header: "Type",
+    filterFn: facetedFilterFn,
     cell: ({ row }) => (
       <Badge variant={"outline"} className="capitalize font-medium">
         {row.original.type}
@@ -50,7 +50,7 @@ export const columns: ColumnDef<Location>[] = [
       const { city, state } = row.original.address;
       return (
         <span className="capitalize">
-          {state}, {city}
+          {city}, {state}
         </span>
       );
     },
@@ -60,36 +60,23 @@ export const columns: ColumnDef<Location>[] = [
     header: "Manager",
     cell: ({ row }) => {
       const { email, managerName, phone } = row.original.contactInfo;
-      const [_, copyToClipboard] = useCopyToClipboard();
+      const copyClassName =
+        "text-primary-foreground/75 hover:bg-primary-foreground/15 hover:text-primary-foreground";
 
-      const handleCopy = (value: string) => {
-        copyToClipboard(phone);
-        toast.success("Copied to clipboard");
-      };
       return (
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger className="border-b border-dashed">{managerName}</TooltipTrigger>
             {email && phone && (
-              <TooltipContent side="left" className="w-fit">
-                <div className="text-xs md:text-sm w-full text-pretty">
-                  {
-                    <div className="flex justify-between items-center gap-2">
-                      <p>{email}</p>
-                      <Button
-                        onClick={() => {
-                          handleCopy(email);
-                        }}
-                      >
-                        <CopyIcon className="size-3 md:size-5" />
-                      </Button>
-                    </div>
-                  }
-                  <div className="flex justify-between items-center gap-2">
-                    <p>{phone}</p>
-                    <Button onClick={() => handleCopy(phone)}>
-                      <CopyIcon className="size-3 md:size-5" />
-                    </Button>
+              <TooltipContent side="left" className="w-fit py-2">
+                <div className="w-full space-y-1 text-xs md:text-sm">
+                  <div className="flex items-center justify-between gap-3">
+                    <p>{email}</p>
+                    <CopyButton value={email} label="Copy email" className={copyClassName} />
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="font-mono">{phone}</p>
+                    <CopyButton value={phone} label="Copy phone" className={copyClassName} />
                   </div>
                 </div>
               </TooltipContent>
@@ -123,22 +110,22 @@ export const columns: ColumnDef<Location>[] = [
               <span className="sr-only">Open menu</span>
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem>
-              <Link className="w-full" href={`/locations/${current.id}`}>
+          <DropdownMenuContent align="end" className="[&_[data-slot=dropdown-menu-item]]:text-xs">
+            <DropdownMenuItem asChild>
+              <Link href={`/locations/${current.id}`}>
                 View
+                <DropdownMenuShortcut>
+                  <View className="size-3.5" />
+                </DropdownMenuShortcut>
               </Link>
-              <DropdownMenuShortcut>
-                <View className="size-3 md:size-5" />
-              </DropdownMenuShortcut>
             </DropdownMenuItem>
-            <DropdownMenuItem>
-              <Link className="w-full" href={`/locations/${current.id}/edit`}>
+            <DropdownMenuItem asChild>
+              <Link href={`/locations/${current.id}/edit`}>
                 Edit
+                <DropdownMenuShortcut>
+                  <SquarePen className="size-3.5" />
+                </DropdownMenuShortcut>
               </Link>
-              <DropdownMenuShortcut>
-                <SquarePen className="size-3 md:size-5" />
-              </DropdownMenuShortcut>
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => {
@@ -148,7 +135,7 @@ export const columns: ColumnDef<Location>[] = [
             >
               Delete
               <DropdownMenuShortcut>
-                <Trash className="size-3 md:size-5" />
+                <Trash className="size-3.5" />
               </DropdownMenuShortcut>
             </DropdownMenuItem>
           </DropdownMenuContent>

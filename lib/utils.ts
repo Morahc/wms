@@ -12,10 +12,16 @@ export const formatter = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 2,
 });
 
-export function parseError(error: unknown) {
-  if (typeof error === "string") return error;
+const dateTimeFormatter = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
 
-  if (error instanceof Error) return error.message;
+export function formatDateTime(date: Date) {
+  return dateTimeFormatter.format(date);
+}
 
-  return "An error occured"
+// "out_for_delivery" -> "out for delivery"
+export function formatLabel(value: string) {
+  return value.replaceAll("_", " ");
 }

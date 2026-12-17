@@ -2,22 +2,22 @@
 
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import UpdatePasswordForm from "@/features/account/components/update-password-form";
-import { showSubmittedData } from "@/lib/show-submitted-data";
+import { useReceipt } from "@/components/receipt/receipt-provider";
 
 export default function AccountPage() {
   const [tfa, setTfa] = useState(false);
+  const acknowledge = useReceipt();
 
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-xl md:text-3xl font-medium md:font-bold">My Account</h2>
+          <h2 className="page-title">My Account</h2>
           <p className="text-sm md:text-base text-muted-foreground">
             Manage your account information.
           </p>
@@ -36,7 +36,7 @@ export default function AccountPage() {
             </li>
             <li className="flex justify-between items-center gap-4 py-4">
               <p className="text-muted-foreground">Email</p>
-              <p className="font-semibold">sarah@ance.com</p>
+              <p className="font-semibold">sarah@baywise.app</p>
             </li>
             <li className="flex justify-between items-center gap-4 py-4">
               <p className="text-muted-foreground">Phone</p>
@@ -81,8 +81,11 @@ export default function AccountPage() {
                 <Button
                   onClick={() => {
                     setTfa(!tfa);
-                    showSubmittedData({ twoFactorAuthentication: !tfa });
-                    // toast.success("Two-factor authentication status changed successfully");
+                    acknowledge({
+                      title: tfa
+                        ? "Two-factor authentication turned off"
+                        : "Two-factor authentication turned on",
+                    });
                   }}
                   size={"sm"}
                   variant={"outline"}

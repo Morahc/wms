@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { ColumnDef } from "@tanstack/react-table";
 
 import { Button } from "@/components/ui/button";
@@ -12,21 +13,33 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Shipment, ShipmentStatus } from "@/types/api";
+import { Shipment } from "@/types/api";
 import { ArrowRight, CircleCheck, CircleX, Dot, Ellipsis, Trash, View } from "lucide-react";
-import { Badge, badgeVariants } from "@/components/ui/badge";
-import { VariantProps } from "class-variance-authority";
+import { Badge } from "@/components/ui/badge";
+import { ConfirmDialog } from "@/components/confirm-dialog";
+import {
+  getNextShipmentStatus,
+  isFinalShipmentStatus,
+  nextStatusLabels,
+  shipmentStatusVariants,
+  statusReceiptTitles,
+} from "@/features/shipments/utils";
+import { useReceipt } from "@/components/receipt/receipt-provider";
+import { formatLabel } from "@/lib/utils";
 
 export const columns: ColumnDef<Shipment>[] = [
   {
     accessorKey: "shipmentNumber",
     header: "Number",
+    cell: ({ row }) => (
+      <span className="font-mono text-xs font-medium">{row.original.shipmentNumber}</span>
+    ),
   },
   {
     accessorKey: "type",
     header: "Shipment Type",
     cell: ({ row }) => {
-      return <span className="capitalize">{row.original.type.replace("_", " ")}</span>;
+      return <span className="capitalize">{formatLabel(row.original.type)}</span>;
     },
   },
   {
@@ -40,9 +53,9 @@ export const columns: ColumnDef<Shipment>[] = [
 
         return (
           <span className="flex items-center gap-2">
-            <p className="text-sm text-muted-foreground">{originLocation.code}</p>{" "}
+            <p className="font-mono text-xs text-muted-foreground">{originLocation.code}</p>{" "}
             <ArrowRight size={12} />
-            <Badge>{destinationLocation.code}</Badge>
+            <Badge variant={"code"}>{destinationLocation.code}</Badge>
           </span>
         );
       }
@@ -54,7 +67,7 @@ export const columns: ColumnDef<Shipment>[] = [
           <div className="flex items-center gap-1">
             <p className="text-sm">{customerInfo.name}</p> <Dot />
             <p>
-              {customerInfo.address.state}, {customerInfo.address.city}
+              {customerInfo.address.city}, {customerInfo.address.state}
             </p>
           </div>
         );
@@ -67,20 +80,9 @@ export const columns: ColumnDef<Shipment>[] = [
     cell: ({ row }) => {
       const status = row.original.status;
 
-      const variants: Record<ShipmentStatus, VariantProps<typeof badgeVariants>["variant"]> = {
-        draft: "secondary",
-        pending: "warning",
-        in_transit: "info",
-        cancelled: "destructive",
-        failed: "destructive",
-        delivered: "success",
-        out_for_delivery: "info",
-        confirmed: "success",
-      };
-
       return (
-        <Badge variant={variants[status] || "success"} className="capitalize">
-          {status.replace("_", " ")}
+        <Badge variant={shipmentStatusVariants[status] || "success"} className="capitalize">
+          {formatLabel(status)}
         </Badge>
       );
     },
@@ -91,65 +93,90 @@ export const columns: ColumnDef<Shipment>[] = [
   },
   {
     id: "actions",
-    cell: ({ row }) => {
-      const { id, status } = row.original;
-
-      return (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="data-[state=open]:bg-muted flex h-8 w-8 p-0">
-              <Ellipsis size={16} />
-              <span className="sr-only">Open menu</span>
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem>
-              <Link className="w-full" href={`/shipments/${id}`}>
-                View
-              </Link>
-              <DropdownMenuShortcut>
-                <View className="size-3 md:size-5" />
-              </DropdownMenuShortcut>
-            </DropdownMenuItem>
-            {/* {status == "draft" ||
-              (status == "pending" && (
-                <DropdownMenuItem>
-                  <Link className="w-full" href={`/shipments/${id}`}>
-                    Edit
-                  </Link>
-                </DropdownMenuItem>
-              ))} */}
-            <DropdownMenuItem>
-              Delete
-              <DropdownMenuShortcut>
-                <Trash className="size-3 md:size-5" />
-              </DropdownMenuShortcut>
-            </DropdownMenuItem>
-            {status === "pending" ? (
-              <DropdownMenuItem>
-                Mark In Transit
-                <DropdownMenuShortcut>
-                  <CircleCheck className="size-3 md:size-5" />
-                </DropdownMenuShortcut>
-              </DropdownMenuItem>
-            ) : (
-              <DropdownMenuItem>
-                Mark Delivered
-                <DropdownMenuShortcut>
-                  <CircleCheck className="size-3 md:size-5" />
-                </DropdownMenuShortcut>
-              </DropdownMenuItem>
-            )}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              Cancel Shipment
-              <DropdownMenuShortcut>
-                <CircleX className="size-3 md:size-5" />
-              </DropdownMenuShortcut>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      );
-    },
+    cell: ({ row }) => <ShipmentRowActions shipment={row.original} />,
   },
 ];
+
+function ShipmentRowActions({ shipment }: { shipment: Shipment }) {
+  const { id, shipmentNumber, status } = shipment;
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const acknowledge = useReceipt();
+  const viewLink = { href: `/shipments/${id}`, label: "View shipment" };
+  const nextStatus = getNextShipmentStatus(status);
+
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" className="data-[state=open]:bg-muted flex h-8 w-8 p-0">
+            <Ellipsis size={16} />
+            <span className="sr-only">Open menu</span>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="[&_[data-slot=dropdown-menu-item]]:text-xs">
+          <DropdownMenuItem asChild>
+            <Link href={`/shipments/${id}`}>
+              View
+              <DropdownMenuShortcut>
+                <View className="size-3.5" />
+              </DropdownMenuShortcut>
+            </Link>
+          </DropdownMenuItem>
+          {nextStatus && (
+            <DropdownMenuItem
+              onClick={() =>
+                acknowledge({
+                  title: statusReceiptTitles[nextStatus],
+                  subject: shipmentNumber,
+                  link: viewLink,
+                })
+              }
+            >
+              {nextStatusLabels[nextStatus]}
+              <DropdownMenuShortcut>
+                <CircleCheck className="size-3.5" />
+              </DropdownMenuShortcut>
+            </DropdownMenuItem>
+          )}
+          {!isFinalShipmentStatus(status) && (
+            <DropdownMenuItem
+              onClick={() =>
+                acknowledge({
+                  title: statusReceiptTitles.cancelled,
+                  subject: shipmentNumber,
+                  link: viewLink,
+                  tone: "removed",
+                })
+              }
+            >
+              Cancel shipment
+              <DropdownMenuShortcut>
+                <CircleX className="size-3.5" />
+              </DropdownMenuShortcut>
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={() => setConfirmDelete(true)}>
+            Delete
+            <DropdownMenuShortcut>
+              <Trash className="size-3.5" />
+            </DropdownMenuShortcut>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <ConfirmDialog
+        destructive
+        open={confirmDelete}
+        onOpenChange={setConfirmDelete}
+        handleConfirm={() => {
+          setConfirmDelete(false);
+          acknowledge({ title: "Shipment deleted", subject: shipmentNumber, tone: "removed" });
+        }}
+        className="max-w-md"
+        title={`Delete shipment ${shipmentNumber}?`}
+        desc="This action cannot be undone."
+        confirmText="Delete"
+      />
+    </>
+  );
+}

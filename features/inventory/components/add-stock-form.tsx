@@ -33,11 +33,17 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { locations } from "@/features/location/data";
 import { AddInventoryStockInput, addInventoryStockInputSchema } from "../api/add-inventory-stock";
-import { showSubmittedData } from "@/lib/show-submitted-data";
+import { useReceipt } from "@/components/receipt/receipt-provider";
 
-export default function AddStockForm({ itemId }: { itemId: string }) {
+const stockReasons = [
+  { value: "received_from_supplier", label: "Resupply" },
+  { value: "physical_count", label: "Inventory Recount" },
+  { value: "cancelled_shipment", label: "Terminated Shipment" },
+];
+
+export default function AddStockForm() {
   const [open, setOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const acknowledge = useReceipt();
 
   const form = useForm<AddInventoryStockInput>({
     resolver: zodResolver(addInventoryStockInputSchema),
@@ -50,11 +56,32 @@ export default function AddStockForm({ itemId }: { itemId: string }) {
   });
 
   function onSubmit(payload: AddInventoryStockInput) {
-    showSubmittedData(payload, "Added new stock to item");
+    acknowledge({
+      title: "Stock added",
+      subject: `${payload.quantity} ${payload.quantity === 1 ? "unit" : "units"}`,
+      details: [
+        {
+          label: "Location",
+          value: locations.find((location) => location.id === payload.location)?.name ?? payload.location,
+        },
+        {
+          label: "Reason",
+          value: stockReasons.find((reason) => reason.value === payload.reason)?.label ?? payload.reason,
+        },
+      ],
+    });
+    setOpen(false);
+    form.reset();
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(isOpen) => {
+        setOpen(isOpen);
+        if (!isOpen) form.reset();
+      }}
+    >
       <DialogTrigger asChild>
         <Button size={"sm"}>
           Add Stock
@@ -120,13 +147,9 @@ export default function AddStockForm({ itemId }: { itemId: string }) {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {[
-                        { id: "1", value: "Resupply" },
-                        { id: "2", value: "Inventory Recount" },
-                        { id: "3", value: "Terminated Shipment" },
-                      ].map((location) => (
-                        <SelectItem key={location.id} value={location.id}>
-                          {location.value}
+                      {stockReasons.map((reason) => (
+                        <SelectItem key={reason.value} value={reason.value}>
+                          {reason.label}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -151,11 +174,19 @@ export default function AddStockForm({ itemId }: { itemId: string }) {
             />
 
             <div className="flex gap-2 justify-end">
-              <Button size={"sm"} type="button" variant="outline" onClick={() => setOpen(false)}>
+              <Button
+                size={"sm"}
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setOpen(false);
+                  form.reset();
+                }}
+              >
                 Cancel
               </Button>
-              <Button size={"sm"} type="submit" disabled={isLoading}>
-                {isLoading ? "Adding..." : "Add Stock"}
+              <Button size={"sm"} type="submit">
+                Add Stock
               </Button>
             </div>
           </form>

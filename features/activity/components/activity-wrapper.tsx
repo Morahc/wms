@@ -63,7 +63,7 @@ export default function ActivityWrapper() {
                   <SelectItem value="shipment">Shipment</SelectItem>
                   <SelectItem value="inventory">Inventory</SelectItem>
                   <SelectItem value="stock">Stock</SelectItem>
-                  <SelectItem value="user">User</SelectItem>
+                  <SelectItem value="user">Employee</SelectItem>
                   <SelectItem value="system">System</SelectItem>
                 </SelectGroup>
               </SelectContent>

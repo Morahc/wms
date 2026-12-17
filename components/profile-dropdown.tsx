@@ -32,7 +32,7 @@ export function ProfileDropdown() {
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
             <p className="text-sm leading-none font-medium">Sarah Williams</p>
-            <p className="text-muted-foreground text-xs leading-none">sarah.williams@ance.com</p>
+            <p className="text-muted-foreground text-xs leading-none">sarah.williams@baywise.app</p>
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />

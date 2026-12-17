@@ -4,7 +4,7 @@ export const users: User[] = [
   {
     id: "1",
     name: "Michael Johnson",
-    email: "michael.johnson@ance.com",
+    email: "michael.johnson@baywise.app",
     phone: "+1 (713) 123 4567",
     emailVerified: true,
     role: "admin",
@@ -15,7 +15,7 @@ export const users: User[] = [
   {
     id: "2",
     name: "Blue Carter",
-    email: "blue.carter@ance.com",
+    email: "blue.carter@baywise.app",
     phone: "+1 (713) 123 4567",
     emailVerified: true,
     createdBy: "Michael Johnson",
@@ -32,7 +32,7 @@ export const users: User[] = [
   {
     id: "3",
     name: "Sarah Williams",
-    email: "sarah.williams@ance.com",
+    email: "sarah.williams@baywise.app",
     phone: "+1 (310) 555 8899",
     emailVerified: true,
     createdBy: "Michael Johnson",
@@ -40,8 +40,8 @@ export const users: User[] = [
     active: true,
     location: {
       id: "loc_001",
-      name: "New York Fulfillment Hub",
-      code: "FH-NY",
+      name: "Central Warehouse NYC",
+      code: "WH-NYC",
     },
     createdAt: new Date("2023-06-18T09:45:00Z"),
     updatedAt: new Date("2024-09-10T16:00:00Z"),
@@ -49,7 +49,7 @@ export const users: User[] = [
   {
     id: "4",
     name: "David Miller",
-    email: "david.miller@ance.com",
+    email: "david.miller@baywise.app",
     phone: "+1 (646) 222 1144",
     emailVerified: false,
     createdBy: "Sarah Williams",
@@ -57,8 +57,8 @@ export const users: User[] = [
     active: true,
     location: {
       id: "loc_001",
-      name: "New York Fulfillment Hub",
-      code: "FH-NY",
+      name: "Central Warehouse NYC",
+      code: "WH-NYC",
     },
     createdAt: new Date("2023-08-05T13:20:00Z"),
     updatedAt: new Date("2024-08-01T10:30:00Z"),
@@ -66,7 +66,7 @@ export const users: User[] = [
   {
     id: "5",
     name: "James Anderson",
-    email: "james.anderson@ance.com",
+    email: "james.anderson@baywise.app",
     phone: "+1 (415) 777 9000",
     emailVerified: true,
     createdBy: "Michael Johnson",
@@ -74,8 +74,8 @@ export const users: User[] = [
     active: false,
     location: {
       id: "loc_003",
-      name: "San Francisco Operations Office",
-      code: "OPS-SF",
+      name: "Chicago Warehouse",
+      code: "WH-CHI",
     },
     createdAt: new Date("2022-11-22T07:00:00Z"),
     updatedAt: new Date("2024-05-14T18:40:00Z"),
@@ -83,7 +83,7 @@ export const users: User[] = [
   {
     id: "6",
     name: "Daniel Brown",
-    email: "daniel.brown@ance.com",
+    email: "daniel.brown@baywise.app",
     phone: "+1 (415) 333 2211",
     emailVerified: true,
     createdBy: "James Anderson",
@@ -91,8 +91,8 @@ export const users: User[] = [
     active: true,
     location: {
       id: "loc_003",
-      name: "San Francisco Operations Office",
-      code: "OPS-SF",
+      name: "Chicago Warehouse",
+      code: "WH-CHI",
     },
     createdAt: new Date("2024-02-01T10:15:00Z"),
     updatedAt: new Date("2024-10-20T09:05:00Z"),

@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
-import { Command } from "lucide-react";
 
+import { RackMark } from "@/components/brand/rack-mark";
 import {
   Sidebar,
   SidebarContent,
@@ -16,6 +16,7 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
+import { site } from "@/config/site";
 import { navGroup } from "./data";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -23,28 +24,37 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   return (
     <Sidebar collapsible="icon" variant="floating" {...props}>
-      <SidebarHeader className="flex flex-row items-center gap-2">
-        <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
-          <Command className="size-4" />
-        </div>
-        <div className="grid flex-1 text-left text-sm leading-tight">
-          <span className="truncate font-semibold">Acne Inc</span>
-        </div>
+      <SidebarHeader>
+        <Link
+          href="/"
+          className="flex items-center gap-2.5 rounded-md p-1 outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+        >
+          <RackMark />
+          <span className="truncate font-display text-[0.95rem] font-extrabold text-sidebar-accent-foreground group-data-[collapsible=icon]:hidden">
+            {site.name}
+          </span>
+        </Link>
       </SidebarHeader>
       <SidebarContent>
         {navGroup.map((item) => (
           <SidebarGroup key={item.title}>
-            <SidebarGroupLabel>{item.title}</SidebarGroupLabel>
+            <SidebarGroupLabel className="text-sidebar-foreground/60 uppercase tracking-wider text-[0.65rem]">
+              {item.title}
+            </SidebarGroupLabel>
             <SidebarMenu>
               {item.items.map((item) => {
-                const active = pathname
-                  .split("/")
-                  .filter(Boolean)
-                  .includes(item.title.toLowerCase());
+                // Active on the item's page and any page below it
+                const active = pathname === item.url || pathname.startsWith(`${item.url}/`);
 
                 return (
                   <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton tooltip={item.title} asChild active={active}>
+                    <SidebarMenuButton
+                      tooltip={item.title}
+                      asChild
+                      active={active}
+                      // The active item gets an orange "beam" along its left edge
+                      className="relative data-[active=true]:before:absolute data-[active=true]:before:inset-y-1.5 data-[active=true]:before:left-0 data-[active=true]:before:w-[3px] data-[active=true]:before:rounded-r-full data-[active=true]:before:bg-beam"
+                    >
                       <Link href={item.url}>
                         {item.icon && <item.icon />}
                         {item.title}

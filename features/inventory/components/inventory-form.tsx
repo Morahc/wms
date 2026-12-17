@@ -1,11 +1,12 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useFieldArray, useForm } from "react-hook-form";
+import { Resolver, useFieldArray, useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import {
   Form,
+  FormArrayMessage,
   FormControl,
   FormField,
   FormItem,
@@ -22,6 +23,11 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { AddInventoryInput, addInventoryInputSchema } from "@/features/inventory/api/add-inventory";
+import {
+  UpdateInventoryInput,
+  updateInventoryInputSchema,
+} from "@/features/inventory/api/update-inventory";
+import { inventoryCategories } from "@/features/inventory/data";
 import { locations } from "@/features/location/data";
 import { DollarSignIcon, Image, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -30,20 +36,44 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { InventoryItem } from "@/types/api";
-import { showSubmittedData } from "@/lib/show-submitted-data";
+import { useReceipt } from "@/components/receipt/receipt-provider";
 
 type InventoryFormProps = { initialData?: InventoryItem };
 
+function toFormValues(item: InventoryItem): AddInventoryInput {
+  return {
+    name: item.name,
+    sku: item.sku,
+    description: item.description ?? "",
+    category: item.category,
+    size: item.size ?? "",
+    weight: item.weight,
+    weightUnit: item.weightUnit,
+    unitCost: item.unitCost,
+    fragile: item.fragile,
+    requiresSpecialHandling: item.requiresSpecialHandling,
+    active: item.active,
+    dimensions: item.dimensions,
+    initialStock: [],
+  };
+}
+
 export default function InventoryForm(props: InventoryFormProps) {
   const router = useRouter();
+  const acknowledge = useReceipt();
+  const isEdit = !!props.initialData;
 
   const form = useForm<AddInventoryInput>({
-    resolver: zodResolver(addInventoryInputSchema),
-    defaultValues: props.initialData ?? {
+    // Edit mode skips initialStock (its card is hidden), so validate with the update schema
+    resolver: (isEdit
+      ? zodResolver(updateInventoryInputSchema)
+      : zodResolver(addInventoryInputSchema)) as Resolver<AddInventoryInput>,
+    defaultValues: props.initialData ? toFormValues(props.initialData) : {
       name: "",
       sku: "",
       description: "",
       category: "",
+      size: "",
       weight: 0,
       weightUnit: "kg",
       unitCost: 0,
@@ -65,8 +95,26 @@ export default function InventoryForm(props: InventoryFormProps) {
     name: "initialStock",
   });
 
-  function onSubmit(payload: AddInventoryInput) {
-    showSubmittedData(payload);
+  function onSubmit(payload: AddInventoryInput | UpdateInventoryInput) {
+    if (props.initialData) {
+      acknowledge(
+        { title: "Changes saved", subject: payload.name },
+        { redirectTo: `/inventory/${props.initialData.id}` }
+      );
+      return;
+    }
+
+    acknowledge(
+      {
+        title: "Item created",
+        subject: payload.name,
+        details: [
+          { label: "SKU", value: payload.sku },
+          { label: "Category", value: payload.category },
+        ],
+      },
+      { redirectTo: "/inventory" }
+    );
   }
 
   return (
@@ -95,7 +143,7 @@ export default function InventoryForm(props: InventoryFormProps) {
               )}
             />
 
-            <div className="col-span-1 border border-red-300">
+            <div className="col-span-1">
               <FormField
                 control={form.control}
                 name="category"
@@ -113,10 +161,11 @@ export default function InventoryForm(props: InventoryFormProps) {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="warehouse">Warehouse</SelectItem>
-                        <SelectItem value="distribution center">Distribution center</SelectItem>
-                        <SelectItem value="office">Office</SelectItem>
-                        <SelectItem value="store">Store</SelectItem>
+                        {inventoryCategories.map((category) => (
+                          <SelectItem key={category} value={category}>
+                            {category}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -129,7 +178,7 @@ export default function InventoryForm(props: InventoryFormProps) {
               control={form.control}
               name="name"
               render={({ field }) => (
-                <FormItem className="col-span-2">
+                <FormItem className="col-span-full">
                   <FormLabel>Name</FormLabel>
                   <FormControl>
                     <Input {...field} />
@@ -143,7 +192,7 @@ export default function InventoryForm(props: InventoryFormProps) {
               control={form.control}
               name="description"
               render={({ field }) => (
-                <FormItem className="col-span-2">
+                <FormItem className="col-span-full">
                   <FormLabel>Description</FormLabel>
                   <FormControl>
                     <Textarea
@@ -161,7 +210,7 @@ export default function InventoryForm(props: InventoryFormProps) {
               control={form.control}
               name="image"
               render={({ field: { value, onChange, ...rest } }) => (
-                <FormItem className="col-span-2">
+                <FormItem className="col-span-full">
                   <Label>Image</Label>
                   <FormLabel className="border rounded-md border-input h-24 md:h-36 flex justify-center items-center">
                     <Image className="size-4" />
@@ -215,7 +264,7 @@ export default function InventoryForm(props: InventoryFormProps) {
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select a category" />
+                          <SelectValue placeholder="Select unit" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
@@ -290,19 +339,17 @@ export default function InventoryForm(props: InventoryFormProps) {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Unit</FormLabel>
-                    <FormControl>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select a category" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="cm">cm</SelectItem>
-                          <SelectItem value="inches">inches</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </FormControl>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select unit" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="cm">cm</SelectItem>
+                        <SelectItem value="in">in</SelectItem>
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -390,91 +437,89 @@ export default function InventoryForm(props: InventoryFormProps) {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="flex items-center justify-between">
-            <div>
-              <h4 className="font-medium">Location Stock</h4>
-              <p className="text-sm text-muted-foreground">Add item to associated locations</p>
-            </div>
-            <Button
-              type="button"
-              variant="link"
-              size="sm"
-              onClick={() => append({ location: "", quantity: 0 })}
-            >
-              + Add Location
-            </Button>
-          </CardHeader>
-          <CardContent className="grid gap-3 md:gap-6">
-            {fields.map((field, index) => (
-              <div key={field.id} className="flex gap-4 items-end">
-                <FormField
-                  control={form.control}
-                  name={`initialStock.${index}.location`}
-                  render={({ field }) => (
-                    <FormItem className="grow">
-                      <FormLabel>Location</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select location" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {locations.map((location) => (
-                            <SelectItem key={location.id} value={location.id}>
-                              {location.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name={`initialStock.${index}.quantity`}
-                  render={({ field }) => (
-                    <FormItem className="grow">
-                      <FormLabel>Quantity</FormLabel>
-                      <FormControl>
-                        <Input {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name={`initialStock.${index}.reorderLevel`}
-                  render={({ field }) => (
-                    <FormItem className="grow">
-                      <FormLabel>Reorder Level</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Optional" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                {fields.length > 1 && (
-                  <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)}>
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                )}
+        {!isEdit && (
+          <Card>
+            <CardHeader className="flex items-center justify-between">
+              <div>
+                <h4 className="font-medium">Location Stock</h4>
+                <p className="text-sm text-muted-foreground">Add item to associated locations</p>
               </div>
-            ))}
-          </CardContent>
-          {form.getFieldState("initialStock").error && (
-            <p className="text-sm text-destructive px-6">
-              {form.getFieldState("initialStock").error?.message}
-            </p>
-          )}
-        </Card>
+              <Button
+                type="button"
+                variant="link"
+                size="sm"
+                onClick={() => append({ location: "", quantity: 0 })}
+              >
+                + Add Location
+              </Button>
+            </CardHeader>
+            <CardContent className="grid gap-3 md:gap-6">
+              {fields.map((field, index) => (
+                <div key={field.id} className="flex gap-4 items-end">
+                  <FormField
+                    control={form.control}
+                    name={`initialStock.${index}.location`}
+                    render={({ field }) => (
+                      <FormItem className="grow">
+                        <FormLabel>Location</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select location" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {locations.map((location) => (
+                              <SelectItem key={location.id} value={location.id}>
+                                {location.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+  
+                  <FormField
+                    control={form.control}
+                    name={`initialStock.${index}.quantity`}
+                    render={({ field }) => (
+                      <FormItem className="grow">
+                        <FormLabel>Quantity</FormLabel>
+                        <FormControl>
+                          <Input {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+  
+                  <FormField
+                    control={form.control}
+                    name={`initialStock.${index}.reorderLevel`}
+                    render={({ field }) => (
+                      <FormItem className="grow">
+                        <FormLabel>Reorder Level</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Optional" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+  
+                  {fields.length > 1 && (
+                    <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
+              ))}
+            </CardContent>
+            <FormArrayMessage name="initialStock" className="px-6" />
+          </Card>
+        )}
 
         <div className="flex justify-end gap-4">
           <Button type="button" variant="outline" onClick={() => router.back()}>

@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import AddStockForm from "@/features/inventory/components/add-stock-form";
-import { inventoryItems } from "@/features/inventory/data";
+import { getStockSummary, inventoryItems } from "@/features/inventory/data";
 import { cn } from "@/lib/utils";
 import { AlertTriangle, ArrowLeft, ArrowRight, ChartColumn, Ruler } from "lucide-react";
 
@@ -18,6 +18,8 @@ export default async function InventoryItemDetails(props: PageProps<"/inventory/
     return notFound();
   }
 
+  const stockSummary = getStockSummary(item.id);
+
   return (
     <div className="space-y-6">
       <Link href={"/inventory"} className={cn(buttonVariants({ variant: "link" }), "text-sm")}>
@@ -27,9 +29,9 @@ export default async function InventoryItemDetails(props: PageProps<"/inventory/
         <CardHeader>
           <div className="flex justify-between items-start">
             <div className="space-y-2">
-              <h3 className="text-xl font-medium">{item.name}</h3>
+              <h1 className="page-title">{item.name}</h1>
               <div className="flex gap-2 items-center">
-                <Badge variant={"secondary"}>{item.sku}</Badge>
+                <Badge variant={"code"}>{item.sku}</Badge>
                 <p className="font-bold text-muted-foreground">${item.unitCost}</p>
               </div>
             </div>
@@ -54,7 +56,7 @@ export default async function InventoryItemDetails(props: PageProps<"/inventory/
               <h4 className="text-lg font-medium">Stock Information</h4>
             </div>
             <div className="flex gap-2">
-              <AddStockForm itemId={item.id} />
+              <AddStockForm />
               <Link
                 href={`/inventory/${item.id}/stock`}
                 className={cn(buttonVariants({ variant: "outline", size: "sm" }), "text-xs")}
@@ -67,15 +69,15 @@ export default async function InventoryItemDetails(props: PageProps<"/inventory/
           <ul className="w-full divide-y text-sm">
             <li className="flex justify-between items-center gap-4 py-4">
               <p className="text-muted-foreground">Total Units</p>
-              <p className="font-semibold">158 units</p>
+              <p className="font-semibold">{stockSummary?.totalQuantity ?? 0} units</p>
             </li>
             <li className="flex justify-between items-center gap-4 py-4">
               <p className="text-muted-foreground">Total Available</p>
-              <p className="font-semibold">128 units</p>
+              <p className="font-semibold">{stockSummary?.totalAvailable ?? 0} units</p>
             </li>
             <li className="flex justify-between items-center gap-4 py-4">
               <p className="text-muted-foreground">Total Reserved</p>
-              <p className="font-semibold">30 units</p>
+              <p className="font-semibold">{stockSummary?.totalReserved ?? 0} units</p>
             </li>
           </ul>
         </CardContent>

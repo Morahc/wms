@@ -1,60 +1,68 @@
-import {
-  ArrowLeft,
-  ArrowRight,
-  Box,
-  ChartColumn,
-  Mail,
-  MapPin,
-  Pencil,
-  Phone,
-  Trash,
-  Truck,
-  User,
-} from "lucide-react";
+import { Activity, ArrowLeft, ArrowRight, Box, ChartColumn, Mail, MapPin, Phone, User } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { activityLogs } from "@/features/activity/data";
+import { getLocationStock, inventoryItems } from "@/features/inventory/data";
+import { isLowStock } from "@/features/inventory/utils";
+import { LocationDetailActions } from "@/features/location/components/location-detail-actions";
+import { LocationDialogs } from "@/features/location/components/location-dialogs";
 import { locations } from "@/features/location/data";
-import { cn } from "@/lib/utils";
+import { cn, formatDateTime, formatter } from "@/lib/utils";
 
 export default async function LocationDetails(props: PageProps<"/locations/[locationId]">) {
   const { locationId } = await props.params;
 
-  const item = locations.find((item) => item.id === locationId);
+  const location = locations.find((item) => item.id === locationId);
 
-  if (!item) {
+  if (!location) {
     return notFound();
   }
+
+  const { address, contactInfo } = location;
+
+  const stock = getLocationStock(location.id);
+  const stockValue = stock.reduce((total, level) => {
+    const unitCost = inventoryItems.find((item) => item.id === level.inventoryItem.id)?.unitCost ?? 0;
+    return total + level.quantity * unitCost;
+  }, 0);
+  const lowStockCount = stock.filter(isLowStock).length;
+  const outOfStockCount = stock.filter((level) => level.availableQuantity === 0).length;
+  const itemCount = (count: number) => `${count} ${count === 1 ? "item" : "items"}`;
+
+  const recentActivity = activityLogs
+    .filter(
+      (log) =>
+        log.locationId === location.id ||
+        (log.entityType === "location" && log.entityId === location.id)
+    )
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+    .slice(0, 3);
+
   return (
     <div className="space-y-6">
+      <LocationDialogs />
       <div className="flex justify-between items-center">
         <Link href={"/locations"} className={cn(buttonVariants({ variant: "link" }), "text-sm")}>
           <ArrowLeft /> Back to Locations
         </Link>
-        <div className="flex gap-2">
-          <Button size={"sm"} variant={"outline"}>
-            <Pencil />
-            Edit
-          </Button>
-          <Button size={"sm"} variant={"destructive"}>
-            <Trash />
-            Delete
-          </Button>
-        </div>
+        <LocationDetailActions location={location} />
       </div>
       <Card>
         <CardContent className="flex flex-col items-start gap-2">
           <div className="flex items-center justify-between w-full">
-            <h1 className="text-2xl font-semibold">New York Headquarters</h1>
+            <h1 className="page-title">{location.name}</h1>
             <div className="flex gap-2">
-              <Badge>Office</Badge>
-              <Badge variant="success">Active</Badge>
+              <Badge className="capitalize">{location.type}</Badge>
+              <Badge variant={location.active ? "success" : "destructive"}>
+                {location.active ? "Active" : "Inactive"}
+              </Badge>
             </div>
           </div>
-          <span className="bg-gray-100 py-1 px-2 text-sm rounded-md">{"HQ-NYC"}</span>
+          <Badge variant={"code"}>{location.code}</Badge>
         </CardContent>
       </Card>
 
@@ -67,28 +75,28 @@ export default async function LocationDetails(props: PageProps<"/locations/[loca
                 <h4 className="text-lg font-medium">Inventory Summary</h4>
               </div>
               <Link
-                href={"/locations/create"}
+                href={"/inventory"}
                 className={cn(buttonVariants({ variant: "outline", size: "sm" }), "text-xs")}
               >
-                View Stock <ArrowRight />
+                View Inventory <ArrowRight />
               </Link>
             </div>
             <ul className="w-full space-y-2 text-sm">
               <li className="flex justify-between items-center">
-                <p>Total Items:</p>
-                <p className="text-muted-foreground">1,245 items</p>
+                <p>Items Stocked:</p>
+                <p className="text-muted-foreground">{itemCount(stock.length)}</p>
               </li>
               <li className="flex justify-between items-center">
                 <p>Low Stock Items:</p>
-                <p className="text-muted-foreground">12 items</p>
+                <p className="text-muted-foreground">{itemCount(lowStockCount)}</p>
               </li>
               <li className="flex justify-between items-center">
                 <p>Out of Stock Items:</p>
-                <p className="text-muted-foreground">3 items</p>
+                <p className="text-muted-foreground">{itemCount(outOfStockCount)}</p>
               </li>
               <li className="flex justify-between items-center">
                 <p>Total value:</p>
-                <p className="text-muted-foreground">$245,890.43</p>
+                <p className="text-muted-foreground">{formatter.format(stockValue)}</p>
               </li>
             </ul>
           </CardContent>
@@ -102,29 +110,30 @@ export default async function LocationDetails(props: PageProps<"/locations/[loca
                 <h4 className="text-lg font-medium">Recent Activity</h4>
               </div>
               <Link
-                href={"/locations/create"}
+                href={"/activity-log"}
                 className={cn(buttonVariants({ variant: "outline", size: "sm" }), "text-xs")}
               >
                 View Activity <ArrowRight />
               </Link>
             </div>
 
-            <ul className="w-full space-y-2 text-sm">
-              <li className="flex items-center gap-4 py-2">
-                <Truck className="size-4.5 text-muted-foreground" />
-                <div className="space-y-1">
-                  <p className="font-medium">Shipment SHP-001 received from DC-CHI</p>
-                  <p className="text-muted-foreground">Oct 30, 2024 at 2:30 PM </p>
-                </div>
-              </li>
-              <li className="flex items-center gap-4 py-2">
-                <Truck className="size-4.5 text-muted-foreground" />
-                <div className="space-y-1">
-                  <p className="font-medium">Shipment SHP-099 sent to STORE-LA</p>
-                  <p className="text-muted-foreground">Oct 30, 2024 at 9:15 AM</p>
-                </div>
-              </li>
-            </ul>
+            {recentActivity.length > 0 ? (
+              <ul className="w-full space-y-2 text-sm">
+                {recentActivity.map((log) => (
+                  <li key={log.id} className="flex items-center gap-4 py-2">
+                    <Activity className="size-4.5 shrink-0 text-muted-foreground" />
+                    <div className="space-y-1">
+                      <p className="font-medium">{log.description}</p>
+                      <p className="text-muted-foreground">{formatDateTime(log.createdAt)}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="py-2 text-sm text-muted-foreground">
+                No recent activity at this location.
+              </p>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -134,12 +143,14 @@ export default async function LocationDetails(props: PageProps<"/locations/[loca
           <CardContent className="flex flex-col gap-2">
             <div className="flex items-center gap-2">
               <MapPin />
-              <h4 className="text-lg font-medium">Addresses</h4>
+              <h4 className="text-lg font-medium">Address</h4>
             </div>
             <div className="text-sm [&_p]:py-4 divide-y">
-              <p className="font-medium">789 Industrial Parkway</p>
-              <p>New York, 100001</p>
-              <p>United States</p>
+              <p className="font-medium">{address.street}</p>
+              <p>
+                {address.city}, {address.state} {address.postalCode}
+              </p>
+              <p>{address.country}</p>
             </div>
           </CardContent>
         </Card>
@@ -151,21 +162,25 @@ export default async function LocationDetails(props: PageProps<"/locations/[loca
                 <User className="size-4.5 text-muted-foreground" />
                 <div className="space-y-1">
                   <p className="text-muted-foreground">Manager</p>
-                  <p className="font-medium">Michael Chen</p>
+                  <p className="font-medium">{contactInfo.managerName}</p>
                 </div>
               </li>
               <li className="flex items-center gap-4 py-2">
                 <Phone className="size-4.5 text-muted-foreground" />
                 <div className="space-y-1">
                   <p className="text-muted-foreground">Phone</p>
-                  <p className="font-medium">nyc.warehouse@ance.com</p>
+                  <a href={`tel:${contactInfo.phone}`} className="font-medium hover:underline">
+                    {contactInfo.phone}
+                  </a>
                 </div>
               </li>
               <li className="flex items-center gap-4 py-2">
                 <Mail className="size-4.5 text-muted-foreground" />
                 <div className="space-y-1">
                   <p className="text-muted-foreground">Email</p>
-                  <p className="font-medium">+1 (718) 555-0123</p>
+                  <a href={`mailto:${contactInfo.email}`} className="font-medium hover:underline">
+                    {contactInfo.email}
+                  </a>
                 </div>
               </li>
             </ul>
@@ -179,11 +194,11 @@ export default async function LocationDetails(props: PageProps<"/locations/[loca
           <ul className="w-full divide-y text-sm">
             <li className="flex items-center gap-4 py-4">
               <p className="text-muted-foreground">Created</p>
-              <p className="font-medium">January 15, 2020 at 09:00 AM</p>
+              <p className="font-medium">{formatDateTime(location.createdAt)}</p>
             </li>
             <li className="flex items-center gap-4 py-4">
               <p className="text-muted-foreground">Last Updated</p>
-              <p className="font-medium">March 15, 2024 at 11:30 AM</p>
+              <p className="font-medium">{formatDateTime(location.updatedAt)}</p>
             </li>
           </ul>
         </CardContent>

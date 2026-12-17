@@ -4,7 +4,7 @@ export default function PreferencePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl md:text-3xl font-medium md:font-bold">User Preference</h2>
+        <h2 className="page-title">User Preference</h2>
         <p className="text-muted-foreground">
           Customize the appearance of the app. Automatically switch between day and night themes.
         </p>

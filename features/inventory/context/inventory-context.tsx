@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { InventoryItem } from "@/types/api";
 import useDialogState from "@/hooks/use-dialog-state";
 
-type InventoryDialogType = "create" | "update" | "delete" | "import";
+type InventoryDialogType = "create" | "update" | "delete";
 
 interface InventoryContextType {
   open: InventoryDialogType | null;

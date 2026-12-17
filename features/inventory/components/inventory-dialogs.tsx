@@ -2,36 +2,38 @@
 
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { useInventory } from "../context/inventory-context";
-import { showSubmittedData } from "@/lib/show-submitted-data";
+import { useReceipt } from "@/components/receipt/receipt-provider";
 
 export function InventoryDialogs() {
-  const { open, setOpen, currentRow, setCurrentRow } = useInventory();
+  const { open, setOpen, currentRow } = useInventory();
+  const acknowledge = useReceipt();
 
+  // currentRow is kept after closing (so the close animation can play) and replaced on the next open
   return (
     <>
       {currentRow && (
         <ConfirmDialog
-          key="task-delete"
+          key="inventory-delete"
           destructive
           open={open === "delete"}
-          onOpenChange={() => {
-            setOpen("delete");
-            setTimeout(() => {
-              setCurrentRow(null);
-            }, 500);
-          }}
+          onOpenChange={(isOpen) => !isOpen && setOpen(null)}
           handleConfirm={() => {
             setOpen(null);
-            setTimeout(() => {
-              setCurrentRow(null);
-            }, 500);
-            showSubmittedData(currentRow, "The following inventory item has been deleted:");
+            acknowledge(
+              {
+                title: "Item deleted",
+                subject: currentRow.name,
+                details: [{ label: "SKU", value: currentRow.sku }],
+                tone: "removed",
+              },
+              { redirectTo: "/inventory" }
+            );
           }}
           className="max-w-md"
-          title={`Delete this inventory item: ${currentRow.id} ?`}
+          title={`Delete ${currentRow.name}?`}
           desc={
             <>
-              You are about to delete a task with the ID <strong>{currentRow.id}</strong>. <br />
+              You are about to delete <strong>{currentRow.name}</strong> ({currentRow.id}). <br />
               This action cannot be undone.
             </>
           }

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
   Form,
+  FormArrayMessage,
   FormControl,
   FormField,
   FormItem,
@@ -28,11 +29,14 @@ import {
 import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Textarea } from "@/components/ui/textarea";
+import { locations } from "@/features/location/data";
+import { useReceipt } from "@/components/receipt/receipt-provider";
 
 type TransferShipmentProps = { initialData?: CreateTransferShipmentInput };
 
 export default function TransferShipment(props: TransferShipmentProps) {
   const router = useRouter();
+  const acknowledge = useReceipt();
 
   const form = useForm<CreateTransferShipmentInput>({
     resolver: zodResolver(createTransferShipmentInputSchema),
@@ -55,7 +59,15 @@ export default function TransferShipment(props: TransferShipmentProps) {
   });
 
   function onSubmit(payload: CreateTransferShipmentInput) {
-    console.log(payload);
+    const code = (id: string) => locations.find((location) => location.id === id)?.code ?? id;
+    acknowledge(
+      {
+        title: "Transfer created",
+        subject: `${code(payload.originLocation)} → ${code(payload.destinationLocation)}`,
+        details: [{ label: "Ships", value: payload.estimatedShipDate }, { label: "Items", value: String(payload.items.reduce((total, item) => total + item.quantity, 0)) }],
+      },
+      { redirectTo: "/shipments" }
+    );
   }
 
   return (
@@ -79,10 +91,11 @@ export default function TransferShipment(props: TransferShipmentProps) {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="warehouse">Warehouse</SelectItem>
-                      <SelectItem value="distribution center">Distribution center</SelectItem>
-                      <SelectItem value="office">Office</SelectItem>
-                      <SelectItem value="store">Store</SelectItem>
+                      {locations.map((location) => (
+                        <SelectItem key={location.id} value={location.id}>
+                          {location.name}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -103,10 +116,11 @@ export default function TransferShipment(props: TransferShipmentProps) {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="warehouse">Warehouse</SelectItem>
-                      <SelectItem value="distribution center">Distribution center</SelectItem>
-                      <SelectItem value="office">Office</SelectItem>
-                      <SelectItem value="store">Store</SelectItem>
+                      {locations.map((location) => (
+                        <SelectItem key={location.id} value={location.id}>
+                          {location.name}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -146,7 +160,7 @@ export default function TransferShipment(props: TransferShipmentProps) {
               control={form.control}
               name="priority"
               render={({ field }) => (
-                <FormItem className="col-span-2">
+                <FormItem className="col-span-full">
                   <FormLabel>Priority</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
@@ -156,9 +170,9 @@ export default function TransferShipment(props: TransferShipmentProps) {
                     </FormControl>
                     <SelectContent>
                       <SelectItem value="low">Low</SelectItem>
-                      <SelectItem value="Normal">Normal</SelectItem>
-                      <SelectItem value="High">High</SelectItem>
-                      <SelectItem value="Urgent">Urgent</SelectItem>
+                      <SelectItem value="normal">Normal</SelectItem>
+                      <SelectItem value="high">High</SelectItem>
+                      <SelectItem value="urgent">Urgent</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -170,7 +184,7 @@ export default function TransferShipment(props: TransferShipmentProps) {
               control={form.control}
               name="notes"
               render={({ field }) => (
-                <FormItem className="col-span-2">
+                <FormItem className="col-span-full">
                   <FormLabel>Notes</FormLabel>
                   <FormControl>
                     <Textarea {...field} />
@@ -253,6 +267,7 @@ export default function TransferShipment(props: TransferShipmentProps) {
                 )}
               </div>
             ))}
+            <FormArrayMessage name="items" />
           </CardContent>
         </Card>
 

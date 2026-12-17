@@ -12,7 +12,7 @@ export default function Shipments() {
     <div className="flex flex-col gap-y-4 md:gap-y-6 h-full">
       <div className="flex flex-col md:flex-row gap-3 justify-between items-start md:items-center">
         <div>
-          <h2 className="text-xl md:text-3xl font-medium md:font-bold">Shipments Management</h2>
+          <h2 className="page-title">Shipments Management</h2>
           <p className="text-muted-foreground">
             Track and manage all shipments for your organization.
           </p>

@@ -4,6 +4,7 @@ import { inventoryItems } from "@/features/inventory/data";
 import { cn } from "@/lib/utils";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 
 export default async function EditInventory(props: PageProps<"/inventory/[inventoryId]/edit">) {
   const { inventoryId } = await props.params;
@@ -11,7 +12,7 @@ export default async function EditInventory(props: PageProps<"/inventory/[invent
   const initalData = inventoryItems.find((item) => item.id === inventoryId);
 
   if (!initalData) {
-    return null;
+    return notFound();
   }
 
   return (
@@ -20,7 +21,7 @@ export default async function EditInventory(props: PageProps<"/inventory/[invent
         <ArrowLeft /> Back to Inventory
       </Link>
       <div>
-        <h2 className="text-xl md:text-3xl font-medium md:font-bold">Edit Item</h2>
+        <h2 className="page-title">Edit Item</h2>
         <p className="text-muted-foreground">Update information for {initalData.name}</p>
       </div>
       <InventoryForm initialData={initalData} />

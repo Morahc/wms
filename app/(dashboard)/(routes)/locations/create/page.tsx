@@ -15,7 +15,7 @@ export default function CreateLocations() {
         <ArrowLeft /> Back to Locations
       </Link>
       <div>
-        <h2 className="text-xl md:text-3xl font-medium md:font-bold">Create location</h2>
+        <h2 className="page-title">Create location</h2>
         <p className="text-sm md:text-base text-muted-foreground">
           Add a new location to your organization
         </p>

@@ -3,6 +3,7 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { Ellipsis, Trash, X } from "lucide-react";
 
+import { facetedFilterFn } from "@/components/shared/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -45,6 +46,7 @@ export const columns: ColumnDef<User>[] = [
   {
     accessorKey: "role",
     header: "Role",
+    filterFn: facetedFilterFn,
     cell: ({ row }) => {
       return <span className="capitalize font-medium">{row.original.role}</span>;
     },
@@ -69,16 +71,16 @@ export const columns: ColumnDef<User>[] = [
               <span className="sr-only">Open menu</span>
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          <DropdownMenuContent align="end" className="[&_[data-slot=dropdown-menu-item]]:text-xs">
             <DropdownMenuItem
               onClick={() => {
                 setOpen("deactivate");
                 setCurrentRow(current);
               }}
             >
-              Deactivate User
+              Deactivate employee
               <DropdownMenuShortcut>
-                <X className="size-3 md:size-5" />
+                <X className="size-3.5" />
               </DropdownMenuShortcut>
             </DropdownMenuItem>
             <DropdownMenuItem
@@ -89,7 +91,7 @@ export const columns: ColumnDef<User>[] = [
             >
               Delete
               <DropdownMenuShortcut>
-                <Trash className="size-3 md:size-5" />
+                <Trash className="size-3.5" />
               </DropdownMenuShortcut>
             </DropdownMenuItem>
           </DropdownMenuContent>

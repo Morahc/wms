@@ -9,14 +9,19 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "border-transparent bg-primary text-white [a&]:hover:bg-primary/90",
-        success: "border-transparent bg-green-400 text-white [a&]:hover:bg-green-400/90",
-        warning: "border-transparent bg-yellow-400 text-white [a&]:hover:bg-yellow-400/90",
-        info: "border-transparent bg-blue-400 text-white [a&]:hover:bg-blue-400/90",
-        secondary: "border-transparent bg-secondary text-white [a&]:hover:bg-secondary/90",
+        default: "border-transparent bg-primary text-primary-foreground [a&]:hover:bg-primary/90",
+        success:
+          "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300",
+        warning:
+          "border-tape/50 bg-tape/15 text-amber-900 dark:border-tape/30 dark:bg-tape/10 dark:text-tape",
+        info: "border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-900 dark:bg-blue-950/50 dark:text-blue-300",
+        secondary:
+          "border-transparent bg-secondary text-secondary-foreground [a&]:hover:bg-secondary/90",
         destructive:
-          "border-transparent bg-destructive text-white [a&]:hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
+          "border-red-200 bg-red-50 text-red-800 focus-visible:ring-destructive/20 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300",
         outline: "text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
+        // SKUs, location codes, shipment numbers: styled like a rack label
+        code: "rounded-[4px] border-foreground/20 bg-card px-1.5 font-mono font-medium tracking-tight text-foreground",
       },
     },
     defaultVariants: {

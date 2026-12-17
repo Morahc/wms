@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
   Form,
+  FormArrayMessage,
   FormControl,
   FormField,
   FormItem,
@@ -28,6 +29,7 @@ import {
 import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Textarea } from "@/components/ui/textarea";
+import { useReceipt } from "@/components/receipt/receipt-provider";
 import { locations } from "@/features/location/data";
 import { Switch } from "@/components/ui/switch";
 
@@ -35,11 +37,12 @@ type CustomerTransferShipmentProps = { initialData?: CreateCustomerShipmentInput
 
 export default function CustomerTransferShipment(props: CustomerTransferShipmentProps) {
   const router = useRouter();
+  const acknowledge = useReceipt();
 
   const form = useForm<CreateCustomerShipmentInput>({
     resolver: zodResolver(createCustomerShipmentInputSchema),
     defaultValues: props.initialData ?? {
-      type: "customer_transfer",
+      type: "customer_order",
       estimatedDeliveryDate: "",
       estimatedShipDate: "",
       internalNotes: "",
@@ -59,7 +62,7 @@ export default function CustomerTransferShipment(props: CustomerTransferShipment
         },
       },
       carrier: "",
-      trackingNumber: "1234567",
+      trackingNumber: "",
       shippingMethod: "",
       shippingCost: 0,
       handlingFee: 0,
@@ -74,7 +77,18 @@ export default function CustomerTransferShipment(props: CustomerTransferShipment
   });
 
   function onSubmit(payload: CreateCustomerShipmentInput) {
-    console.log(payload);
+    acknowledge(
+      {
+        title: "Customer order created",
+        subject: payload.customerInfo.name,
+        details: [
+          { label: "Carrier", value: payload.carrier },
+          { label: "Tracking", value: payload.trackingNumber },
+          { label: "Items", value: String(payload.items.reduce((total, item) => total + item.quantity, 0)) },
+        ],
+      },
+      { redirectTo: "/shipments" }
+    );
   }
 
   return (
@@ -89,7 +103,7 @@ export default function CustomerTransferShipment(props: CustomerTransferShipment
               control={form.control}
               name="originLocation"
               render={({ field }) => (
-                <FormItem className="col-span-2">
+                <FormItem className="col-span-full">
                   <FormLabel>Origin Location</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
@@ -142,7 +156,7 @@ export default function CustomerTransferShipment(props: CustomerTransferShipment
               control={form.control}
               name="priority"
               render={({ field }) => (
-                <FormItem className="col-span-2">
+                <FormItem className="col-span-full">
                   <FormLabel>Priority (Optional)</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
@@ -152,9 +166,9 @@ export default function CustomerTransferShipment(props: CustomerTransferShipment
                     </FormControl>
                     <SelectContent>
                       <SelectItem value="low">Low</SelectItem>
-                      <SelectItem value="Normal">Normal</SelectItem>
-                      <SelectItem value="High">High</SelectItem>
-                      <SelectItem value="Urgent">Urgent</SelectItem>
+                      <SelectItem value="normal">Normal</SelectItem>
+                      <SelectItem value="high">High</SelectItem>
+                      <SelectItem value="urgent">Urgent</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -166,7 +180,7 @@ export default function CustomerTransferShipment(props: CustomerTransferShipment
               control={form.control}
               name="notes"
               render={({ field }) => (
-                <FormItem className="col-span-2">
+                <FormItem className="col-span-full">
                   <FormLabel>Notes (Optional)</FormLabel>
                   <FormControl>
                     <Textarea {...field} />
@@ -299,7 +313,7 @@ export default function CustomerTransferShipment(props: CustomerTransferShipment
               control={form.control}
               name="trackingNumber"
               render={({ field }) => (
-                <FormItem className="col-span-2">
+                <FormItem className="col-span-full">
                   <FormLabel>Tracking Number</FormLabel>
                   <FormControl>
                     <Input disabled {...field} />
@@ -317,13 +331,13 @@ export default function CustomerTransferShipment(props: CustomerTransferShipment
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select priority" />
+                        <SelectValue placeholder="Select shipping method" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="low">Ground</SelectItem>
-                      <SelectItem value="Normal">Express</SelectItem>
-                      <SelectItem value="High">Overnight</SelectItem>
+                      <SelectItem value="Ground">Ground</SelectItem>
+                      <SelectItem value="Express">Express</SelectItem>
+                      <SelectItem value="Overnight">Overnight</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -344,10 +358,10 @@ export default function CustomerTransferShipment(props: CustomerTransferShipment
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="low">FedEx</SelectItem>
-                      <SelectItem value="Normal">UPS</SelectItem>
-                      <SelectItem value="High">DHL</SelectItem>
-                      <SelectItem value="Urgent">In House</SelectItem>
+                      <SelectItem value="FedEx">FedEx</SelectItem>
+                      <SelectItem value="UPS">UPS</SelectItem>
+                      <SelectItem value="DHL">DHL</SelectItem>
+                      <SelectItem value="In House">In House</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -386,7 +400,7 @@ export default function CustomerTransferShipment(props: CustomerTransferShipment
               control={form.control}
               name="requiresSignature"
               render={({ field }) => (
-                <FormItem className="relative border border-input shadow rounded-md p-6 col-span-2">
+                <FormItem className="relative border border-input shadow rounded-md p-6 col-span-full">
                   <FormLabel className="flex items-center justify-between">
                     <div className="space-y-2">
                       <p>Require Signature</p>
@@ -428,6 +442,7 @@ export default function CustomerTransferShipment(props: CustomerTransferShipment
                         <FormControl>
                           <Input {...field} />
                         </FormControl>
+                        <FormMessage />
                       </FormItem>
                     )}
                   />
@@ -440,6 +455,7 @@ export default function CustomerTransferShipment(props: CustomerTransferShipment
                         <FormControl>
                           <Input {...field} />
                         </FormControl>
+                        <FormMessage />
                       </FormItem>
                     )}
                   />
@@ -452,6 +468,7 @@ export default function CustomerTransferShipment(props: CustomerTransferShipment
                         <FormControl>
                           <Input {...field} />
                         </FormControl>
+                        <FormMessage />
                       </FormItem>
                     )}
                   />
@@ -469,7 +486,7 @@ export default function CustomerTransferShipment(props: CustomerTransferShipment
                 )}
               </div>
             ))}
-            <FormMessage>{form.formState.errors.items?.root?.message}</FormMessage>
+            <FormArrayMessage name="items" />
           </CardContent>
         </Card>
 

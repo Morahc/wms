@@ -16,7 +16,7 @@ export default function CreateShipmentPage() {
         <ArrowLeft /> Back to Shipments
       </Link>
       <div>
-        <h2 className="text-xl md:text-3xl font-medium md:font-bold">Create Shipment</h2>
+        <h2 className="page-title">Create Shipment</h2>
         <p className="text-sm md:text-base text-muted-foreground">
           Create location transfer or customer shipment
         </p>

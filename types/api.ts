@@ -99,8 +99,6 @@ export type User = Entity<{
   createdBy?: User["id"]; // Which admin created this user
 }>;
 
-export type ShipmentType = 'transfer' | 'customer_order' | 'return' | 'supplier_delivery';
-
 export type ShipmentStatus =
   | 'draft'
   | 'pending'
@@ -165,46 +163,6 @@ export type Shipment = BaseShipment & ({
   type: "transfer";
   destinationLocation: Pick<Location, "id" | "name" | "code" | "type">; // null if to customer
 })
-
-export type ShipmentItem = {
-  shipmentId: string;
-  inventoryItemId: string;
-  quantity: number;
-  unitCost?: number; // Snapshot of cost at time of shipment
-  totalCost?: number; // unitCost * quantity
-  notes?: string; // Item-specific notes (e.g., "Handle with care")
-};
-
-// ============================================
-// STOCK ADJUSTMENT TYPES
-// ============================================
-
-export type AdjustmentReason =
-  | 'damaged'
-  | 'lost'
-  | 'stolen'
-  | 'expired'
-  | 'physical_count'
-  | 'return_to_supplier'
-  | 'customer_return'
-  | 'other';
-
-export type StockAdjustment = {
-  id: string;
-  adjustmentNumber: string; // e.g., "ADJ-2024-001"
-  inventoryItemId: string;
-  locationId: string;
-  quantityChange: number; // Positive for addition, negative for removal
-  previousQuantity: number;
-  newQuantity: number;
-  reason: AdjustmentReason;
-  notes?: string;
-  referenceNumber?: string; // Link to related document (RMA, etc.)
-  createdBy: string;
-  approvedBy?: string;
-  createdAt: Date;
-  updatedAt: Date;
-};
 
 // ============================================
 // ACTIVITY LOG TYPES
@@ -275,5 +233,3 @@ export type ActivityLog = Entity<{
   ipAddress?: string;
   userAgent?: string;
 }>;
-
-export type RecentActivity = Entity<Pick<ActivityLog, "id" | "category" | "title" | "performedByUser" | "createdAt">>

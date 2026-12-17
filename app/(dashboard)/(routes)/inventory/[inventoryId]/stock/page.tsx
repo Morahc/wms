@@ -1,29 +1,36 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 
 import { StatBlock } from "@/components/shared/stat-block";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { DataTable } from "@/components/ui/datatable";
+import { DataTable } from "@/components/shared/data-table";
 import { columns } from "@/features/inventory/components/stock-column";
-import { sampleStockSummary } from "@/features/inventory/data";
+import { getStockSummary, inventoryItems } from "@/features/inventory/data";
 import { cn, formatter } from "@/lib/utils";
 
 export default async function InventoryStock(props: PageProps<"/inventory/[inventoryId]/stock">) {
   const { inventoryId } = await props.params;
 
-  const stockSummary = sampleStockSummary;
+  const item = inventoryItems.find((item) => item.id === inventoryId);
 
-  const statData = [
+  if (!item) {
+    return notFound();
+  }
+
+  const stockSummary = getStockSummary(item.id);
+
+  const statData = stockSummary && [
     {
       label: "Total Quantity",
       value: stockSummary.totalQuantity,
       description: "Total quantity across locations",
     },
     {
-      label: "Total Availiable",
+      label: "Total Available",
       value: stockSummary.totalAvailable,
-      description: "Total avaliable quantity across locations",
+      description: "Total available quantity across locations",
     },
     {
       label: "Total Reserved",
@@ -40,27 +47,33 @@ export default async function InventoryStock(props: PageProps<"/inventory/[inven
   return (
     <div className="space-y-6">
       <Link
-        href={`/inventory/${inventoryId}`}
+        href={`/inventory/${item.id}`}
         className={cn(buttonVariants({ variant: "link" }), "text-sm")}
       >
         <ArrowLeft /> Back to Item
       </Link>
       <div>
-        <h2 className="text-xl md:text-3xl font-medium md:font-bold">
-          Stock Information for {stockSummary.inventoryItem.name}
+        <h2 className="page-title">
+          Stock Information for {item.name}
         </h2>
         <p className="text-muted-foreground">View stock levels across locations</p>
       </div>
       <Card className="bg-muted">
         <CardContent>
-          <h2 className="text-2xl font-bold">{stockSummary.inventoryItem.name}</h2>
+          <h2 className="text-2xl font-bold">{item.name}</h2>
           <p className="text-muted-foreground">
-            Stock across {stockSummary.locationCount} location(s).
+            {stockSummary
+              ? `Stock across ${stockSummary.locationCount} location(s).`
+              : "No stock has been recorded for this item yet."}
           </p>
         </CardContent>
       </Card>
-      <StatBlock data={statData} />
-      <DataTable columns={columns} data={stockSummary.locationsWithStock} />
+      {stockSummary && statData && (
+        <>
+          <StatBlock data={statData} />
+          <DataTable columns={columns} data={stockSummary.locationsWithStock} />
+        </>
+      )}
     </div>
   );
 }

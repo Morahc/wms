@@ -2,8 +2,11 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { fonts } from "@/config/fonts";
+import { fontStorageKey } from "@/config/preferences";
 
 type Font = (typeof fonts)[number];
+
+const isFont = (value: string | null): value is Font => fonts.includes(value as Font);
 
 interface FontContextType {
   font: Font;
@@ -13,33 +16,30 @@ interface FontContextType {
 const FontContext = createContext<FontContextType | undefined>(undefined);
 
 export const FontProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [font, _setFont] = useState<Font>(() => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem("font") as Font;
-    }
-    return fonts[0];
-  });
+  // Start from the default on both server and client, then load the stored font after hydration
+  const [font, _setFont] = useState<Font>(fonts[0]);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      _setFont(localStorage.getItem("font") as Font);
-    }
+    const storedFont = localStorage.getItem(fontStorageKey);
+    if (isFont(storedFont)) _setFont(storedFont);
+    setLoaded(true);
   }, []);
 
   useEffect(() => {
-    const applyFont = (font: string) => {
-      const root = window.document.body;
-      root.classList.forEach((cls) => {
-        if (cls.startsWith("font-")) root.classList.remove(cls);
-      });
-      root.classList.add(`font-${font}`);
-    };
+    // Until the stored font is loaded, leave the class set by the inline script in the root layout
+    if (!loaded) return;
 
-    applyFont(font);
-  }, [font]);
+    // The font-* utilities need the next/font variables, which are set on <body>
+    const root = window.document.body;
+    [...root.classList].forEach((cls) => {
+      if (cls.startsWith("font-")) root.classList.remove(cls);
+    });
+    root.classList.add(`font-${font}`);
+  }, [font, loaded]);
 
   const setFont = (font: Font) => {
-    localStorage.setItem("font", font);
+    localStorage.setItem(fontStorageKey, font);
     _setFont(font);
   };
 

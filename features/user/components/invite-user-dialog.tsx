@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -22,8 +22,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { showSubmittedData } from "@/lib/show-submitted-data";
-import { cn } from "@/lib/utils";
+import { useReceipt } from "@/components/receipt/receipt-provider";
 import {
   Select,
   SelectContent,
@@ -43,13 +42,18 @@ interface Props {
 }
 
 export function InviteUserDialog({ open, onOpenChange }: Props) {
+  const acknowledge = useReceipt();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: { email: "" },
   });
 
   const onSubmit = (payload: z.infer<typeof formSchema>) => {
-    showSubmittedData(payload, "You have invite the following user:");
+    acknowledge({
+      title: "Invitation sent",
+      subject: payload.email,
+      details: [{ label: "Role", value: payload.role }],
+    });
     onOpenChange(false);
     form.reset();
   };
@@ -64,8 +68,8 @@ export function InviteUserDialog({ open, onOpenChange }: Props) {
     >
       <DialogContent className="gap-6 sm:max-w-md">
         <DialogHeader className="text-left">
-          <DialogTitle>Invite User</DialogTitle>
-          <DialogDescription>Invitation email will be sent to provided address</DialogDescription>
+          <DialogTitle>Invite employee</DialogTitle>
+          <DialogDescription>An invitation will be emailed to this address.</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form id="invite-user-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">

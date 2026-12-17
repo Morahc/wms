@@ -6,6 +6,7 @@ import { Slot } from "@radix-ui/react-slot";
 import {
   Controller,
   FormProvider,
+  get,
   useFormContext,
   useFormState,
   type ControllerProps,
@@ -140,6 +141,24 @@ function FormMessage({ className, ...props }: React.ComponentProps<"p">) {
   );
 }
 
+// Errors from array-level rules (e.g. .refine() on a field array) are stored at `${name}.root`,
+// or at `name` itself when the array is empty, and FormMessage reads neither
+function FormArrayMessage({ name, className, ...props }: React.ComponentProps<"p"> & { name: string }) {
+  const { errors } = useFormState({ name });
+  const error = get(errors, name);
+  const message = error?.root?.message ?? error?.message;
+
+  if (!message) {
+    return null;
+  }
+
+  return (
+    <p data-slot="form-message" className={cn("text-destructive text-sm", className)} {...props}>
+      {String(message)}
+    </p>
+  );
+}
+
 export {
   useFormField,
   Form,
@@ -148,5 +167,6 @@ export {
   FormControl,
   FormDescription,
   FormMessage,
+  FormArrayMessage,
   FormField,
 };

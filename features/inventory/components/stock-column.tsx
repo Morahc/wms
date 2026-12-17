@@ -3,6 +3,7 @@
 import { ColumnDef } from "@tanstack/react-table";
 
 import { Badge } from "@/components/ui/badge";
+import { isLowStock } from "@/features/inventory/utils";
 import { StockLevel } from "@/types/api";
 import { MapPin } from "lucide-react";
 import Link from "next/link";
@@ -24,7 +25,7 @@ export const columns: ColumnDef<StockLevel>[] = [
             >
               {name}
             </Link>
-            <p className="text-xs text-muted-foreground">{code}</p>
+            <p className="font-mono text-xs text-muted-foreground">{code}</p>
           </div>
         </div>
       );
@@ -46,7 +47,7 @@ export const columns: ColumnDef<StockLevel>[] = [
     accessorKey: "reorderPoint",
     header: "Reorder Point",
     cell: ({ row }) => {
-      return <span>{row.original.reorderPoint || "N/A"}</span>;
+      return <span>{row.original.reorderPoint ?? "N/A"}</span>;
     },
   },
   {
@@ -60,11 +61,13 @@ export const columns: ColumnDef<StockLevel>[] = [
     accessorKey: "status",
     header: "Status",
     cell: ({ row }) => {
-      const { quantity, reorderPoint } = row.original;
-      const status = quantity >= (reorderPoint || 0);
-      const value = status ? "Normal" : "Low Alert";
+      const lowStock = isLowStock(row.original);
 
-      return <Badge variant={status ? "success" : "destructive"}>{value}</Badge>;
+      return (
+        <Badge variant={lowStock ? "destructive" : "success"}>
+          {lowStock ? "Low Alert" : "Normal"}
+        </Badge>
+      );
     },
   },
 ];

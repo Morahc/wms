@@ -1,40 +1,30 @@
 "use client";
 
 import { ConfirmDialog } from "@/components/confirm-dialog";
-import { showSubmittedData } from "@/lib/show-submitted-data";
+import { useReceipt } from "@/components/receipt/receipt-provider";
 import { useUser } from "../context/user-context";
 import { InviteUserDialog } from "./invite-user-dialog";
 
 export function UserDialogs() {
-  const { open, setOpen, currentRow, setCurrentRow } = useUser();
+  const { open, setOpen, currentRow } = useUser();
+  const acknowledge = useReceipt();
 
   return (
     <>
       <InviteUserDialog open={open == "invite"} onOpenChange={() => setOpen("invite")} />
-      {/* <DeactivateUserDialog
-        open={open == "deactivate"}
-        onOpenChange={() => setOpen("deactivate")}
-      /> */}
+      {/* currentRow is kept after closing (so the close animation can play) and replaced on the next open */}
       {currentRow && (
         <>
           <ConfirmDialog
             destructive
             open={open === "delete"}
-            onOpenChange={() => {
-              setOpen("delete");
-              setTimeout(() => {
-                setCurrentRow(null);
-              }, 500);
-            }}
+            onOpenChange={(isOpen) => !isOpen && setOpen(null)}
             handleConfirm={() => {
               setOpen(null);
-              setTimeout(() => {
-                setCurrentRow(null);
-              }, 500);
-              showSubmittedData(currentRow, "The following user has been deleted:");
+              acknowledge({ title: "Employee deleted", subject: currentRow.name, tone: "removed" });
             }}
             className="max-w-md"
-            title={`Delete user`}
+            title={`Delete employee`}
             desc={
               <>
                 You are about to delete <strong>{currentRow.name}'s</strong> account. <br />
@@ -46,32 +36,27 @@ export function UserDialogs() {
           <ConfirmDialog
             destructive
             open={open === "deactivate"}
-            onOpenChange={() => {
-              setOpen("deactivate");
-              setTimeout(() => {
-                setCurrentRow(null);
-              }, 500);
-            }}
+            onOpenChange={(isOpen) => !isOpen && setOpen(null)}
             handleConfirm={() => {
               setOpen(null);
-              setTimeout(() => {
-                setCurrentRow(null);
-              }, 500);
-              showSubmittedData(currentRow, "The following user has been deactivated:");
+              acknowledge({
+                title: "Employee deactivated",
+                subject: currentRow.name,
+                details: [{ label: "Email", value: currentRow.email }],
+              });
             }}
             className="max-w-md"
-            title={`Deactivate User`}
+            title={`Deactivate employee`}
             desc={
               <>
-                You are about to deactivate <strong>{currentRow.name}'s</strong> account. <br />
-                This action cannot be undone.
+                You are about to deactivate <strong>{currentRow.name}'s</strong> account.
               </>
             }
             confirmText="Deactivate"
             children={
               <ul className="list-disc list-inside space-y-2 text-sm text-muted-foreground">
-                <li>User will be immediately logged out</li>
-                <li>User will not be able to log in</li>
+                <li>They'll be logged out immediately</li>
+                <li>They won't be able to log in</li>
                 <li>All data and activity history will be preserved</li>
                 <li>You can reactivate this account later </li>
               </ul>

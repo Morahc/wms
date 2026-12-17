@@ -23,7 +23,41 @@ import {
 } from "@/components/ui/select";
 import { useFont } from "@/context/font-context";
 import { useTheme } from "@/context/theme-context";
+import { fontLabels, fonts } from "@/config/fonts";
+import { cn } from "@/lib/utils";
 import { UpdatePreferenceInput, updatePreferenceInputSchema } from "../api/update-preference";
+
+const themeOptions = [
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+  { value: "system", label: "System" },
+] as const;
+
+function ThemePreview({ variant, className }: { variant: "light" | "dark"; className?: string }) {
+  const surface = variant === "dark" ? "bg-slate-800" : "bg-white";
+  const line = variant === "dark" ? "bg-slate-400" : "bg-[#ecedef]";
+
+  return (
+    <div
+      className={cn(
+        "space-y-2 rounded-sm p-2",
+        variant === "dark" ? "bg-slate-950" : "bg-[#ecedef]",
+        className
+      )}
+    >
+      <div className={cn("space-y-2 rounded-md p-2 shadow-xs", surface)}>
+        <div className={cn("h-2 w-4/5 rounded-lg", line)} />
+        <div className={cn("h-2 w-full rounded-lg", line)} />
+      </div>
+      {[0, 1].map((row) => (
+        <div key={row} className={cn("flex items-center gap-2 rounded-md p-2 shadow-xs", surface)}>
+          <div className={cn("size-4 shrink-0 rounded-full", line)} />
+          <div className={cn("h-2 w-full rounded-lg", line)} />
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function PreferenceForm() {
   const { font, setFont } = useFont();
@@ -31,17 +65,16 @@ export default function PreferenceForm() {
 
   const form = useForm<UpdatePreferenceInput>({
     resolver: zodResolver(updatePreferenceInputSchema),
-    defaultValues: {
-      font,
-      theme,
-    },
+    // Unlike defaultValues, `values` follows the providers once they load the saved preferences
+    // after hydration; keepDirtyValues preserves any field the user has already changed
+    values: { font, theme },
+    resetOptions: { keepDirtyValues: true },
   });
 
   function onSubmit(payload: UpdatePreferenceInput) {
     setFont(payload.font);
     setTheme(payload.theme);
   }
-  console.log("current font:", font);
 
   return (
     <Form {...form}>
@@ -52,16 +85,20 @@ export default function PreferenceForm() {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Font</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
+              {/* Radix emits "" when the value changes before its options mount (here, when the
+                  saved font loads after hydration); ignore it so the form keeps the real value */}
+              <Select onValueChange={(value) => value && field.onChange(value)} value={field.value}>
                 <FormControl>
                   <SelectTrigger className="w-fit">
                     <SelectValue placeholder="Select font" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem value="system">System</SelectItem>
-                  <SelectItem value="inter">Inter</SelectItem>
-                  <SelectItem value="montserrat">Montserrat</SelectItem>
+                  {fonts.map((font) => (
+                    <SelectItem key={font} value={font}>
+                      {fontLabels[font]}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
               <FormDescription>Set the font you want to use in the dashboard.</FormDescription>
@@ -79,57 +116,29 @@ export default function PreferenceForm() {
               <FormMessage />
               <RadioGroup
                 onValueChange={field.onChange}
-                defaultValue={field.value}
-                className="grid max-w-md grid-cols-2 gap-4 md:gap-8 pt-2"
+                value={field.value}
+                className="grid max-w-2xl grid-cols-3 gap-2 md:gap-8 pt-2"
               >
-                <FormItem>
-                  <FormLabel className="[&:has([data-state=checked])>div]:border-primary flex-col md:flex-row">
-                    <FormControl>
-                      <RadioGroupItem value="light" className="sr-only" />
-                    </FormControl>
-                    <div className="border-muted hover:border-accent items-center rounded-md border-2 p-1 w-full">
-                      <div className="space-y-2 rounded-sm bg-[#ecedef] p-2">
-                        <div className="space-y-2 rounded-md bg-white p-2 shadow-xs">
-                          <div className="h-2 w-[80px] rounded-lg bg-[#ecedef]" />
-                          <div className="h-2 w-[100px] rounded-lg bg-[#ecedef]" />
-                        </div>
-                        <div className="flex items-center space-x-2 rounded-md bg-white p-2 shadow-xs">
-                          <div className="h-4 w-4 rounded-full bg-[#ecedef]" />
-                          <div className="h-2 w-[100px] rounded-lg bg-[#ecedef]" />
-                        </div>
-                        <div className="flex items-center space-x-2 rounded-md bg-white p-2 shadow-xs">
-                          <div className="h-4 w-4 rounded-full bg-[#ecedef]" />
-                          <div className="h-2 w-[100px] rounded-lg bg-[#ecedef]" />
-                        </div>
+                {themeOptions.map(({ value, label }) => (
+                  <FormItem key={value}>
+                    <FormLabel className="[&:has([data-state=checked])>div]:border-primary flex-col">
+                      <FormControl>
+                        <RadioGroupItem value={value} className="sr-only" />
+                      </FormControl>
+                      <div className="border-muted hover:border-accent items-center rounded-md border-2 p-1 w-full">
+                        {value === "system" ? (
+                          <div className="grid grid-cols-2 overflow-hidden rounded-sm">
+                            <ThemePreview variant="light" className="rounded-none" />
+                            <ThemePreview variant="dark" className="rounded-none" />
+                          </div>
+                        ) : (
+                          <ThemePreview variant={value} />
+                        )}
                       </div>
-                    </div>
-                    <span className="block w-full p-2 text-center font-normal">Light</span>
-                  </FormLabel>
-                </FormItem>
-                <FormItem>
-                  <FormLabel className="[&:has([data-state=checked])>div]:border-primary flex-col md:flex-row">
-                    <FormControl>
-                      <RadioGroupItem value="dark" className="sr-only" />
-                    </FormControl>
-                    <div className="border-muted bg-popover hover:bg-accent hover:text-accent-foreground items-center rounded-md border-2 p-1 w-full">
-                      <div className="space-y-2 rounded-sm bg-slate-950 p-2">
-                        <div className="space-y-2 rounded-md bg-slate-800 p-2 shadow-xs">
-                          <div className="h-2 w-[80px] rounded-lg bg-slate-400" />
-                          <div className="h-2 w-[100px] rounded-lg bg-slate-400" />
-                        </div>
-                        <div className="flex items-center space-x-2 rounded-md bg-slate-800 p-2 shadow-xs">
-                          <div className="h-4 w-4 rounded-full bg-slate-400" />
-                          <div className="h-2 w-[100px] rounded-lg bg-slate-400" />
-                        </div>
-                        <div className="flex items-center space-x-2 rounded-md bg-slate-800 p-2 shadow-xs">
-                          <div className="h-4 w-4 rounded-full bg-slate-400" />
-                          <div className="h-2 w-[100px] rounded-lg bg-slate-400" />
-                        </div>
-                      </div>
-                    </div>
-                    <span className="block w-full p-2 text-center font-normal">Dark</span>
-                  </FormLabel>
-                </FormItem>
+                      <span className="block w-full p-2 text-center font-normal">{label}</span>
+                    </FormLabel>
+                  </FormItem>
+                ))}
               </RadioGroup>
             </FormItem>
           )}

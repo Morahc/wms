@@ -31,7 +31,7 @@ export const dummyShipments: Shipment[] = [
     internalNotes: "Customer has requested expedited delivery",
     priority: "high",
 
-    createdBy: "user_002", // Sarah Johnson (Manager)
+    createdBy: "3", // Sarah Williams (Manager)
     createdAt: new Date("2024-11-06T08:00:00Z"),
     updatedAt: new Date("2024-11-06T09:30:00Z")
   },
@@ -77,7 +77,7 @@ export const dummyShipments: Shipment[] = [
     notes: "Customer requested gift wrapping",
     priority: "normal",
 
-    createdBy: "user_003", // Mike Chen (Staff)
+    createdBy: "2", // Blue Carter (Staff)
     createdAt: new Date("2024-11-06T14:30:00Z"),
     updatedAt: new Date("2024-11-06T14:30:00Z")
   },
@@ -113,7 +113,7 @@ export const dummyShipments: Shipment[] = [
     notes: "Monthly stock replenishment",
     priority: "normal",
 
-    createdBy: "user_002", // Sarah Johnson (Manager)
+    createdBy: "3", // Sarah Williams (Manager)
     updatedBy: "user_006", // Staff at Austin store
     createdAt: new Date("2024-11-04T08:00:00Z"),
     updatedAt: new Date("2024-11-05T15:30:00Z")
@@ -164,7 +164,7 @@ export const dummyShipments: Shipment[] = [
     internalNotes: "Premium customer - ensure careful handling",
     priority: "high",
 
-    createdBy: "user_001", // John Smith (Admin)
+    createdBy: "1", // Michael Johnson (Admin)
     createdAt: new Date("2024-11-05T08:00:00Z"),
     updatedAt: new Date("2024-11-05T11:00:00Z")
   },
@@ -199,7 +199,7 @@ export const dummyShipments: Shipment[] = [
     internalNotes: "Stock levels were incorrect, shipment no longer needed",
     priority: "low",
 
-    createdBy: "user_002", // Sarah Johnson (Manager)
+    createdBy: "3", // Sarah Williams (Manager)
     updatedBy: "user_001", // John Smith (Admin) - who cancelled it
     createdAt: new Date("2024-11-03T08:00:00Z"),
     updatedAt: new Date("2024-11-03T14:00:00Z")

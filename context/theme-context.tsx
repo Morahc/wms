@@ -1,8 +1,11 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
+import { themes, themeStorageKey } from "@/config/preferences";
 
-type Theme = "dark" | "light" | "system";
+type Theme = (typeof themes)[number];
+
+const isTheme = (value: string | null): value is Theme => themes.includes(value as Theme);
 
 type ThemeProviderProps = {
   children: React.ReactNode;
@@ -25,18 +28,23 @@ const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
 export function ThemeProvider({
   children,
   defaultTheme = "system",
-  storageKey = "ui-theme",
+  storageKey = themeStorageKey,
   ...props
 }: ThemeProviderProps) {
   const [theme, _setTheme] = useState<Theme>(defaultTheme);
+  const [loaded, setLoaded] = useState(false);
+
+  // Keep the default when nothing (or something invalid) is stored, e.g. on a first visit
+  useEffect(() => {
+    const storedTheme = localStorage.getItem(storageKey);
+    if (isTheme(storedTheme)) _setTheme(storedTheme);
+    setLoaded(true);
+  }, [storageKey]);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      _setTheme(localStorage.getItem(storageKey) as Theme);
-    }
-  }, []);
+    // Until the stored theme is loaded, leave the class set by the inline script in the root layout
+    if (!loaded) return;
 
-  useEffect(() => {
     const root = window.document.documentElement;
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
@@ -58,7 +66,7 @@ export function ThemeProvider({
     mediaQuery.addEventListener("change", handleChange);
 
     return () => mediaQuery.removeEventListener("change", handleChange);
-  }, [theme]);
+  }, [theme, loaded]);
 
   const setTheme = (theme: Theme) => {
     localStorage.setItem(storageKey, theme);

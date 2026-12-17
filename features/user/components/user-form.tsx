@@ -24,13 +24,14 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { locations } from "@/features/location/data";
 import { AddUserInput, addUserInputSchema } from "@/features/user/api/add-user";
-import { showSubmittedData } from "@/lib/show-submitted-data";
+import { useReceipt } from "@/components/receipt/receipt-provider";
 import { useRouter } from "next/navigation";
 
 type UserFormProps = { initialData?: AddUserInput };
 
 export default function UserForm(props: UserFormProps) {
   const router = useRouter();
+  const acknowledge = useReceipt();
 
   const form = useForm<AddUserInput>({
     resolver: zodResolver(addUserInputSchema),
@@ -45,7 +46,20 @@ export default function UserForm(props: UserFormProps) {
   });
 
   function onSubmit(payload: AddUserInput) {
-    showSubmittedData(payload, "New user created");
+    acknowledge(
+      {
+        title: "Employee created",
+        subject: payload.name,
+        details: [
+          { label: "Role", value: payload.role },
+          {
+            label: "Location",
+            value: locations.find((location) => location.id === payload.location)?.code ?? payload.location,
+          },
+        ],
+      },
+      { redirectTo: "/employees" }
+    );
   }
 
   return (
@@ -54,7 +68,7 @@ export default function UserForm(props: UserFormProps) {
         <Card>
           <CardHeader>
             <h4 className="font-medium">Basic Information</h4>
-            <p className="text-sm text-muted-foreground">Enter the basic details for the user</p>
+            <p className="text-sm text-muted-foreground">Enter the basic details for the employee</p>
           </CardHeader>
           <CardContent className="flex flex-col md:grid md:grid-cols-2 gap-4 items-start">
             <FormField
@@ -151,11 +165,11 @@ export default function UserForm(props: UserFormProps) {
               control={form.control}
               name="active"
               render={({ field }) => (
-                <FormItem className="border border-input shadow rounded-md p-6 col-span-2">
+                <FormItem className="border border-input shadow rounded-md p-6 col-span-full">
                   <FormLabel className="flex items-center justify-between">
                     <div className="space-y-2">
                       <p>Active Status</p>
-                      <p className="text-muted-foreground">New users are inactive when created</p>
+                      <p className="text-muted-foreground">New employees are inactive when created</p>
                     </div>
                     <Switch disabled onCheckedChange={field.onChange} checked={field.value} />
                   </FormLabel>

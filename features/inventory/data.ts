@@ -1,4 +1,7 @@
-import { InventoryItem, StockSummary } from "@/types/api";
+import { isLowStock } from "@/features/inventory/utils";
+import { InventoryItem, StockLevel, StockSummary } from "@/types/api";
+
+export const inventoryCategories = ["Electronics", "Accessories", "Office"] as const;
 
 export const inventoryItems: InventoryItem[] = [
   {
@@ -668,46 +671,11 @@ export const inventoryItems: InventoryItem[] = [
   }
 ];
 
-// Stock levels for the inventory items
-// Single Inventory Item with Complete Stock Levels
+type StockRow = Omit<StockLevel, "availableQuantity" | "percentage">;
 
-export const sampleInventoryItem: InventoryItem = {
-  id: "item_001",
-  sku: "WM-2024-001",
-  name: "Wireless Mouse",
-  description: "Ergonomic wireless mouse with 2.4GHz connectivity and adjustable DPI settings. Features 6 programmable buttons and rechargeable battery with up to 60 days of use.",
-  category: "Electronics",
-  weight: 0.15,
-  weightUnit: "kg",
-  dimensions: {
-    length: 12.5,
-    width: 7.5,
-    height: 4.2,
-    unit: "cm"
-  },
-  size: "Medium",
-  imageUrl: "https://images.unsplash.com/photo-1527814050087-3793815479db?w=400",
-  unitCost: 24.99,
-  requiresSpecialHandling: false,
-  fragile: true,
-  active: true,
-  createdAt: new Date("2024-01-15T08:30:00Z"),
-  updatedAt: new Date("2024-10-30T14:20:00Z")
-};
-
-
-export const sampleStockSummary: StockSummary = {
-  inventoryItem: {
-    id: "item_001",
-    name: "Wireless Mouse",
-  },
-  totalQuantity: 70, // Sum of all quantities
-  totalReserved: 8, // Sum of all reserved
-  totalAvailable: 62, // Sum of all available
-  locationCount: 8, // Number of locations with stock
-  totalValue: 9213.30, // 1570 × $24.99
-  lowStockLocations: 2,
-  locationsWithStock: [
+// Stock per location, by item. Only the Wireless Mouse has sample stock so far.
+const stockByItem: Record<InventoryItem["id"], StockRow[]> = {
+  item_001: [
     {
       location: {
         id: "loc_001",
@@ -716,9 +684,7 @@ export const sampleStockSummary: StockSummary = {
       },
       quantity: 450,
       reservedQuantity: 20,
-      availableQuantity: 430,
-      reorderPoint: 25,
-      percentage: 28.7 // (450/1570) × 100
+      reorderPoint: 25
     },
     {
       location: {
@@ -727,9 +693,7 @@ export const sampleStockSummary: StockSummary = {
         name: "Los Angeles Distribution Center",
       },
       quantity: 320,
-      reservedQuantity: 10,
-      availableQuantity: 310,
-      percentage: 20.4
+      reservedQuantity: 10
     },
     {
       location: {
@@ -738,9 +702,7 @@ export const sampleStockSummary: StockSummary = {
         name: "Chicago Warehouse",
       },
       quantity: 215,
-      reservedQuantity: 5,
-      availableQuantity: 210,
-      percentage: 13.7
+      reservedQuantity: 5
     },
     {
       location: {
@@ -749,9 +711,7 @@ export const sampleStockSummary: StockSummary = {
         name: "Boston Warehouse",
       },
       quantity: 185,
-      reservedQuantity: 7,
-      availableQuantity: 178,
-      percentage: 11.8
+      reservedQuantity: 7
     },
     {
       location: {
@@ -760,9 +720,7 @@ export const sampleStockSummary: StockSummary = {
         name: "Seattle Distribution Hub",
       },
       quantity: 165,
-      reservedQuantity: 8,
-      availableQuantity: 157,
-      percentage: 10.5
+      reservedQuantity: 8
     },
     {
       location: {
@@ -771,9 +729,7 @@ export const sampleStockSummary: StockSummary = {
         name: "Miami Retail Store",
       },
       quantity: 95,
-      reservedQuantity: 5,
-      availableQuantity: 90,
-      percentage: 6.1
+      reservedQuantity: 5
     },
     {
       location: {
@@ -783,8 +739,7 @@ export const sampleStockSummary: StockSummary = {
       },
       quantity: 78,
       reservedQuantity: 3,
-      availableQuantity: 75,
-      percentage: 5.0
+      reorderPoint: 80
     },
     {
       location: {
@@ -794,8 +749,54 @@ export const sampleStockSummary: StockSummary = {
       },
       quantity: 62,
       reservedQuantity: 0,
-      availableQuantity: 62,
-      percentage: 3.9
+      reorderPoint: 75
     }
-  ]
+  ],
 };
+
+const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+
+// Totals are derived from the rows so they can't drift out of sync
+export function getStockSummary(itemId: InventoryItem["id"]): StockSummary | undefined {
+  const item = inventoryItems.find((inventoryItem) => inventoryItem.id === itemId);
+  const rows = stockByItem[itemId];
+  if (!item || !rows) return undefined;
+
+  const totalQuantity = sum(rows.map((row) => row.quantity));
+  const totalReserved = sum(rows.map((row) => row.reservedQuantity));
+  const locationsWithStock = rows.map((row) => ({
+    ...row,
+    availableQuantity: row.quantity - row.reservedQuantity,
+    percentage: Math.round((row.quantity / totalQuantity) * 1000) / 10,
+  }));
+
+  return {
+    inventoryItem: { id: item.id, name: item.name },
+    locationCount: rows.length,
+    totalQuantity,
+    totalReserved,
+    totalAvailable: totalQuantity - totalReserved,
+    totalValue: Math.round(totalQuantity * item.unitCost * 100) / 100,
+    lowStockLocations: locationsWithStock.filter(isLowStock).length,
+    locationsWithStock,
+  };
+}
+
+const stockSummaries = Object.keys(stockByItem)
+  .map(getStockSummary)
+  .filter((summary) => summary !== undefined);
+
+// Across every item and location
+export const stockTotals = {
+  quantity: sum(stockSummaries.map((summary) => summary.totalQuantity)),
+  value: sum(stockSummaries.map((summary) => summary.totalValue)),
+  lowStockLocations: sum(stockSummaries.map((summary) => summary.lowStockLocations)),
+};
+
+export function getLocationStock(locationId: string) {
+  return stockSummaries.flatMap(({ inventoryItem, locationsWithStock }) =>
+    locationsWithStock
+      .filter((level) => level.location.id === locationId)
+      .map((level) => ({ ...level, inventoryItem }))
+  );
+}

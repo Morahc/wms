@@ -1,35 +1,37 @@
 import type { MetadataRoute } from 'next'
 
+import { site } from '@/config/site'
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Acne Inc',
-    short_name: 'Acne Inc',
-    description: 'Inventory management system',
-    start_url: '/',
+    name: site.name,
+    short_name: site.name,
+    description: site.description,
+    start_url: '/dashboard',
     display: 'standalone',
-    background_color: '#ffffff',
-    theme_color: 'hsl(188, 63, 9)',
+    background_color: '#f1f4f9',
+    theme_color: '#0c1a3f',
     "icons": [
       {
-        "src": "public/pwa/manifest-icon-192.maskable.png",
+        "src": "/pwa/manifest-icon-192.maskable.png",
         "sizes": "192x192",
         "type": "image/png",
         "purpose": "any"
       },
       {
-        "src": "public/pwa/manifest-icon-192.maskable.png",
+        "src": "/pwa/manifest-icon-192.maskable.png",
         "sizes": "192x192",
         "type": "image/png",
         "purpose": "maskable"
       },
       {
-        "src": "public/pwa/manifest-icon-512.maskable.png",
+        "src": "/pwa/manifest-icon-512.maskable.png",
         "sizes": "512x512",
         "type": "image/png",
         "purpose": "any"
       },
       {
-        "src": "public/pwa/manifest-icon-512.maskable.png",
+        "src": "/pwa/manifest-icon-512.maskable.png",
         "sizes": "512x512",
         "type": "image/png",
         "purpose": "maskable"

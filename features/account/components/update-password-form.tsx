@@ -21,10 +21,11 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { showSubmittedData } from "@/lib/show-submitted-data";
+import { useReceipt } from "@/components/receipt/receipt-provider";
 
 export default function UpdatePasswordForm() {
   const [open, setOpen] = useState(false);
+  const acknowledge = useReceipt();
 
   const form = useForm<UpdatePasswordInput>({
     resolver: zodResolver(updatePasswordInputSchema),
@@ -35,9 +36,10 @@ export default function UpdatePasswordForm() {
     },
   });
 
-  function onSubmit(payload: UpdatePasswordInput) {
-    console.log(payload);
-    showSubmittedData(payload, "Password Updated Successfully");
+  // No API yet; never echo the passwords back (toast or console)
+  function onSubmit(_payload: UpdatePasswordInput) {
+    acknowledge({ title: "Password updated" });
+    form.reset();
     setOpen(false);
   }
 
@@ -67,7 +69,7 @@ export default function UpdatePasswordForm() {
                 <FormItem>
                   <FormLabel>Current Password</FormLabel>
                   <FormControl>
-                    <Input {...field} />
+                    <Input type="password" autoComplete="current-password" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -81,7 +83,7 @@ export default function UpdatePasswordForm() {
                 <FormItem>
                   <FormLabel>New Password</FormLabel>
                   <FormControl>
-                    <Input {...field} />
+                    <Input type="password" autoComplete="new-password" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -95,7 +97,7 @@ export default function UpdatePasswordForm() {
                 <FormItem>
                   <FormLabel>Confirm Password</FormLabel>
                   <FormControl>
-                    <Input {...field} />
+                    <Input type="password" autoComplete="new-password" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -104,7 +106,7 @@ export default function UpdatePasswordForm() {
 
             <ul className="text-sm font-light text-muted-foreground space-y-1">
               <li>Password must be at least 8 characters</li>
-              <li>Passwrod must contain a uppercase letter</li>
+              <li>Password must contain an uppercase letter</li>
               <li>Password must contain a number</li>
             </ul>
 

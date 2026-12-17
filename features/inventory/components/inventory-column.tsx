@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { formatter } from "@/lib/utils";
 import { InventoryItem } from "@/types/api";
-import { Ellipsis, Eye, Pencil, SquarePen, Trash, View } from "lucide-react";
+import { Ellipsis, SquarePen, Trash, View } from "lucide-react";
 import Link from "next/link";
 import { useInventory } from "../context/inventory-context";
 
@@ -43,7 +43,7 @@ export const columns: ColumnDef<InventoryItem>[] = [
     accessorKey: "sku",
     header: "SKU",
     cell: ({ row }) => {
-      return <Badge variant={"default"}>{row.original.sku}</Badge>;
+      return <Badge variant={"code"}>{row.original.sku}</Badge>;
     },
   },
   {
@@ -82,22 +82,22 @@ export const columns: ColumnDef<InventoryItem>[] = [
                 <span className="sr-only">Open menu</span>
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-[160px]">
-              <DropdownMenuItem>
-                <Link className="w-full" href={`/inventory/${current.id}`}>
+            <DropdownMenuContent align="end" className="w-[160px] [&_[data-slot=dropdown-menu-item]]:text-xs">
+              <DropdownMenuItem asChild>
+                <Link href={`/inventory/${current.id}`}>
                   View
+                  <DropdownMenuShortcut>
+                    <View className="size-3.5" />
+                  </DropdownMenuShortcut>
                 </Link>
-                <DropdownMenuShortcut>
-                  <View className="size-3 md:size-5" />
-                </DropdownMenuShortcut>
               </DropdownMenuItem>
-              <DropdownMenuItem>
-                <Link className="w-full" href={`/inventory/${current.id}/edit`}>
+              <DropdownMenuItem asChild>
+                <Link href={`/inventory/${current.id}/edit`}>
                   Edit
+                  <DropdownMenuShortcut>
+                    <SquarePen className="size-3.5" />
+                  </DropdownMenuShortcut>
                 </Link>
-                <DropdownMenuShortcut>
-                  <SquarePen className="size-3 md:size-5" />
-                </DropdownMenuShortcut>
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => {
@@ -107,7 +107,7 @@ export const columns: ColumnDef<InventoryItem>[] = [
               >
                 Delete
                 <DropdownMenuShortcut>
-                  <Trash className="size-3 md:size-5" />
+                  <Trash className="size-3.5" />
                 </DropdownMenuShortcut>
               </DropdownMenuItem>
             </DropdownMenuContent>

@@ -3,12 +3,29 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Body font classes are built at runtime (`font-${font}`), so Tailwind can't find them in the source */
+@source inline("font-archivo font-inter font-system");
+
+/*
+  Palette, taken from pallet racking: blue uprights, orange beams, a cool concrete floor
+  and yellow aisle tape. Orange ("beam") is an accent for fills and markers only; it
+  doesn't have the contrast for small text on light surfaces.
+*/
+
 @theme inline {
-  --font-inter: var(--font-inter), var(--font-sans);
-  --font-montserrat: var(--font-montserrat), var(--font-sans);
+  /* Body fonts selectable on the Preference page (see config/fonts.ts) */
+  --font-archivo: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-inter: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-system: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-beam: var(--beam);
+  --color-beam-foreground: var(--beam-foreground);
+  --color-tape: var(--tape);
+  --color-deck: var(--deck);
+  --color-deck-foreground: var(--deck-foreground);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -45,87 +62,148 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: hsl(188, 63, 9);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: hsl(67, 14, 88);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: hsl(4, 88, 58);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(62.832% 0.25728 29.173);
-  --chart-2: oklch(64.308% 0.13444 240.271);
-  --chart-3: oklch(71.931% 0.16289 158.069);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --radius: 0.75rem;
+
+  --background: #f1f4f9; /* floor */
+  --foreground: #0e1730;
+  --card: #ffffff;
+  --card-foreground: #0e1730;
+  --popover: #ffffff;
+  --popover-foreground: #0e1730;
+  --primary: #1e47c8; /* upright blue */
+  --primary-foreground: #ffffff;
+  --secondary: #e6ecf8;
+  --secondary-foreground: #1a2b5c;
+  --muted: #ebeff6;
+  --muted-foreground: #5a6680;
+  --accent: #e8eefc;
+  --accent-foreground: #142b6e;
+  --destructive: #d93a3f;
+  --border: #dde3ee;
+  --input: #d3dae7;
+  --ring: #1e47c8;
+
+  --beam: #ff6a1f; /* beam orange */
+  --beam-foreground: #0c1a3f;
+  --tape: #f6b60a; /* aisle tape */
+  --deck: #0c1a3f; /* deck navy */
+  --deck-foreground: #e9eefb;
+
+  --chart-1: #1e47c8;
+  --chart-2: #ff6a1f;
+  --chart-3: #1f9d55;
+  --chart-4: #f6b60a;
+  --chart-5: #d93a3f;
+
+  --sidebar: #0c1a3f;
+  --sidebar-foreground: #c3cde6;
+  --sidebar-primary: #ff6a1f;
+  --sidebar-primary-foreground: #0c1a3f;
+  --sidebar-accent: #17295c;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #1b2b57;
+  --sidebar-ring: #ff6a1f;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #0a1022;
+  --foreground: #e6ebf5;
+  --card: #111a32;
+  --card-foreground: #e6ebf5;
+  --popover: #111a32;
+  --popover-foreground: #e6ebf5;
+  --primary: #6b8cff;
+  --primary-foreground: #0a1022;
+  --secondary: #1a2647;
+  --secondary-foreground: #dce4f7;
+  --muted: #17213f;
+  --muted-foreground: #8f9bb8;
+  --accent: #1b2850;
+  --accent-foreground: #e6ebf5;
+  --destructive: #f0646a;
+  --border: #223056;
+  --input: #2a3962;
+  --ring: #6b8cff;
+
+  --beam: #ff7a33;
+  --beam-foreground: #0a1022;
+  --tape: #f7c232;
+  --deck: #070d1f;
+  --deck-foreground: #e6ebf5;
+
+  --chart-1: #6b8cff;
+  --chart-2: #ff7a33;
+  --chart-3: #34c27a;
+  --chart-4: #f7c232;
+  --chart-5: #f0646a;
+
+  --sidebar: #070d1f;
+  --sidebar-foreground: #aeb9d6;
+  --sidebar-primary: #ff7a33;
+  --sidebar-primary-foreground: #0a1022;
+  --sidebar-accent: #131f45;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #182550;
+  --sidebar-ring: #ff7a33;
+}
+
+/* Landing page rack: beams extend from the left upright, then pallets settle onto them */
+@theme {
+  --animate-beam-in: beam-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-pallet-in: pallet-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes beam-in {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes pallet-in {
+    from {
+      opacity: 0;
+      transform: translateY(-18px);
+    }
+  }
+}
+
+/* Expanded Archivo for titles and big numbers; pair with a weight utility */
+@utility font-display {
+  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-stretch: 125%;
+  letter-spacing: -0.02em;
+}
+
+@utility page-title {
+  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-stretch: 125%;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+  font-size: 1.5rem;
+  line-height: 1.15;
+
+  @variant md {
+    font-size: 2rem;
+  }
+}
+
+/* Torn-paper bottom edge for receipt slips: a row of small teeth cut by a repeating mask */
+@utility torn-bottom {
+  --tooth: 12px;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth)
+    100%;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
-     scrollbar-width: thin;
+    scrollbar-width: thin;
     scrollbar-color: var(--border) transparent;
   }
   body {
     @apply bg-background text-foreground min-h-svh w-full;
   }
-  
+
   button:not(:disabled),
-  [role='button']:not(:disabled) {
+  [role="button"]:not(:disabled) {
     cursor: pointer;
   }
-
 }

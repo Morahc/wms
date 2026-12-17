@@ -23,13 +23,14 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { AddLocationInput, addLocationInputSchema } from "@/features/location/api/add-location";
-import { showSubmittedData } from "@/lib/show-submitted-data";
+import { useReceipt } from "@/components/receipt/receipt-provider";
 import { useRouter } from "next/navigation";
 
-type LocationFormProps = { initialData?: AddLocationInput };
+type LocationFormProps = { initialData?: AddLocationInput; locationId?: string };
 
 export default function LocationForm(props: LocationFormProps) {
   const router = useRouter();
+  const acknowledge = useReceipt();
 
   const form = useForm<AddLocationInput>({
     resolver: zodResolver(addLocationInputSchema),
@@ -53,8 +54,25 @@ export default function LocationForm(props: LocationFormProps) {
   });
 
   function onSubmit(payload: AddLocationInput) {
-    showSubmittedData(payload);
-    router.push("/locations");
+    if (props.locationId) {
+      acknowledge(
+        { title: "Changes saved", subject: payload.name },
+        { redirectTo: `/locations/${props.locationId}` }
+      );
+      return;
+    }
+
+    acknowledge(
+      {
+        title: "Location created",
+        subject: payload.name,
+        details: [
+          { label: "Code", value: payload.code },
+          { label: "City", value: `${payload.address.city}, ${payload.address.state}` },
+        ],
+      },
+      { redirectTo: "/locations" }
+    );
   }
 
   return (
@@ -99,7 +117,7 @@ export default function LocationForm(props: LocationFormProps) {
               control={form.control}
               name="type"
               render={({ field }) => (
-                <FormItem className="col-span-2">
+                <FormItem className="col-span-full">
                   <FormLabel>Location Type</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
@@ -123,7 +141,7 @@ export default function LocationForm(props: LocationFormProps) {
               control={form.control}
               name="active"
               render={({ field }) => (
-                <FormItem className="col-span-2 border border-input shadow rounded-md p-6">
+                <FormItem className="col-span-full border border-input shadow rounded-md p-6">
                   <FormLabel className="flex items-center justify-between">
                     <div className="space-y-2">
                       <p>Active Status</p>
@@ -150,7 +168,7 @@ export default function LocationForm(props: LocationFormProps) {
               control={form.control}
               name="address.street"
               render={({ field }) => (
-                <FormItem className="col-span-2">
+                <FormItem className="col-span-full">
                   <FormLabel>Street Address</FormLabel>
                   <FormControl>
                     <Input placeholder="eg., 123 Broadway Avenue" {...field} />
@@ -226,7 +244,7 @@ export default function LocationForm(props: LocationFormProps) {
               control={form.control}
               name="contactInfo.managerName"
               render={({ field }) => (
-                <FormItem className="col-span-2">
+                <FormItem className="col-span-full">
                   <FormLabel>Manager Name</FormLabel>
                   <FormControl>
                     <Input placeholder="e.g., John Doe" {...field} />
@@ -242,7 +260,7 @@ export default function LocationForm(props: LocationFormProps) {
                 <FormItem>
                   <FormLabel>Manager Email</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., location@ance.com" {...field} />
+                    <Input placeholder="e.g., location@baywise.app" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

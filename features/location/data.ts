@@ -15,7 +15,7 @@ export const locations: Location[] = [
     },
     contactInfo: {
       phone: "+1 (718) 555-0123",
-      email: "nyc.warehouse@ance.com",
+      email: "nyc.warehouse@baywise.app",
       managerName: "Michael Chen"
     },
     active: true,
@@ -36,7 +36,7 @@ export const locations: Location[] = [
     },
     contactInfo: {
       phone: "+1 (213) 555-0456",
-      email: "la.distribution@ance.com",
+      email: "la.distribution@baywise.app",
       managerName: "Sarah Martinez"
     },
     active: true,
@@ -57,7 +57,7 @@ export const locations: Location[] = [
     },
     contactInfo: {
       phone: "+1 (312) 555-0789",
-      email: "chicago.warehouse@ance.com",
+      email: "chicago.warehouse@baywise.app",
       managerName: "David Johnson"
     },
     active: true,
@@ -78,7 +78,7 @@ export const locations: Location[] = [
     },
     contactInfo: {
       phone: "+1 (305) 555-0234",
-      email: "miami.store@ance.com",
+      email: "miami.store@baywise.app",
       managerName: "Isabella Rodriguez"
     },
     active: true,
@@ -99,7 +99,7 @@ export const locations: Location[] = [
     },
     contactInfo: {
       phone: "+1 (206) 555-0567",
-      email: "seattle.distribution@ance.com",
+      email: "seattle.distribution@baywise.app",
       managerName: "Robert Kim"
     },
     active: true,
@@ -120,7 +120,7 @@ export const locations: Location[] = [
     },
     contactInfo: {
       phone: "+1 (512) 555-0890",
-      email: "austin.store@ance.com",
+      email: "austin.store@baywise.app",
       managerName: "Jennifer Williams"
     },
     active: true,
@@ -141,7 +141,7 @@ export const locations: Location[] = [
     },
     contactInfo: {
       phone: "+1 (617) 555-0123",
-      email: "boston.warehouse@ance.com",
+      email: "boston.warehouse@baywise.app",
       managerName: "Patrick O'Brien"
     },
     active: true,
@@ -162,7 +162,7 @@ export const locations: Location[] = [
     },
     contactInfo: {
       phone: "+1 (602) 555-0456",
-      email: "phoenix.distribution@ance.com",
+      email: "phoenix.distribution@baywise.app",
       managerName: "Maria Garcia"
     },
     active: true,
@@ -183,7 +183,7 @@ export const locations: Location[] = [
     },
     contactInfo: {
       phone: "+1 (503) 555-0789",
-      email: "portland.store@ance.com",
+      email: "portland.store@baywise.app",
       managerName: "Emily Thompson"
     },
     active: true,
@@ -204,7 +204,7 @@ export const locations: Location[] = [
     },
     contactInfo: {
       phone: "+1 (303) 555-0234",
-      email: "denver.warehouse@ance.com",
+      email: "denver.warehouse@baywise.app",
       managerName: "James Anderson"
     },
     active: true,
@@ -225,7 +225,7 @@ export const locations: Location[] = [
     },
     contactInfo: {
       phone: "+1 (404) 555-0567",
-      email: "atlanta.office@ance.com",
+      email: "atlanta.office@baywise.app",
       managerName: "Lisa Brooks"
     },
     active: true,
@@ -246,7 +246,7 @@ export const locations: Location[] = [
     },
     contactInfo: {
       phone: "+1 (415) 555-0890",
-      email: "sf.store@ance.com",
+      email: "sf.store@baywise.app",
       managerName: "Kevin Nguyen"
     },
     active: true,
@@ -267,7 +267,7 @@ export const locations: Location[] = [
     },
     contactInfo: {
       phone: "+1 (214) 555-0123",
-      email: "dallas.distribution@ance.com",
+      email: "dallas.distribution@baywise.app",
       managerName: "Amanda Davis"
     },
     active: true,
@@ -288,7 +288,7 @@ export const locations: Location[] = [
     },
     contactInfo: {
       phone: "+1 (215) 555-0456",
-      email: "philly.old@ance.com",
+      email: "philly.old@baywise.app",
       managerName: "Thomas Wright"
     },
     active: false,
@@ -309,7 +309,7 @@ export const locations: Location[] = [
     },
     contactInfo: {
       phone: "+1 (615) 555-0789",
-      email: "nashville.store@ance.com",
+      email: "nashville.store@baywise.app",
       managerName: "Rachel Cooper"
     },
     active: true,
@@ -330,7 +330,7 @@ export const locations: Location[] = [
     },
     contactInfo: {
       phone: "+1 (612) 555-0234",
-      email: "minneapolis.warehouse@ance.com",
+      email: "minneapolis.warehouse@baywise.app",
       managerName: "Andrew Peterson"
     },
     active: true,
@@ -351,7 +351,7 @@ export const locations: Location[] = [
     },
     contactInfo: {
       phone: "+1 (702) 555-0567",
-      email: "vegas.distribution@ance.com",
+      email: "vegas.distribution@baywise.app",
       managerName: "Nicole Taylor"
     },
     active: true,
@@ -372,7 +372,7 @@ export const locations: Location[] = [
     },
     contactInfo: {
       phone: "+1 (313) 555-0890",
-      email: "detroit.closed@ance.com",
+      email: "detroit.closed@baywise.app",
       managerName: "Mark Stevens"
     },
     active: false,
@@ -380,161 +380,6 @@ export const locations: Location[] = [
     updatedAt: new Date("2024-03-10T17:00:00Z")
   }
 ];
-
-// Additional helper data for stock summaries (optional)
-export const dummyLocationStockSummary: Record<string, {
-  totalItems: number;
-  totalSkus: number;
-  lowStockItems: number;
-  outOfStock: number;
-  totalValue: number;
-  lastCounted: Date;
-}> = {
-  "loc_001": {
-    totalItems: 1245,
-    totalSkus: 487,
-    lowStockItems: 12,
-    outOfStock: 3,
-    totalValue: 245890.50,
-    lastCounted: new Date("2024-10-28T10:00:00Z")
-  },
-  "loc_002": {
-    totalItems: 3892,
-    totalSkus: 623,
-    lowStockItems: 8,
-    outOfStock: 1,
-    totalValue: 478920.75,
-    lastCounted: new Date("2024-10-29T14:30:00Z")
-  },
-  "loc_003": {
-    totalItems: 2156,
-    totalSkus: 512,
-    lowStockItems: 15,
-    outOfStock: 5,
-    totalValue: 312450.25,
-    lastCounted: new Date("2024-10-27T09:15:00Z")
-  },
-  "loc_004": {
-    totalItems: 456,
-    totalSkus: 189,
-    lowStockItems: 6,
-    outOfStock: 2,
-    totalValue: 89750.00,
-    lastCounted: new Date("2024-10-30T16:00:00Z")
-  },
-  "loc_005": {
-    totalItems: 4127,
-    totalSkus: 701,
-    lowStockItems: 10,
-    outOfStock: 0,
-    totalValue: 556780.50,
-    lastCounted: new Date("2024-10-30T08:00:00Z")
-  },
-  "loc_006": {
-    totalItems: 678,
-    totalSkus: 234,
-    lowStockItems: 9,
-    outOfStock: 4,
-    totalValue: 123890.00,
-    lastCounted: new Date("2024-10-28T12:30:00Z")
-  },
-  "loc_007": {
-    totalItems: 1834,
-    totalSkus: 445,
-    lowStockItems: 11,
-    outOfStock: 2,
-    totalValue: 267540.75,
-    lastCounted: new Date("2024-10-26T11:00:00Z")
-  },
-  "loc_008": {
-    totalItems: 2945,
-    totalSkus: 578,
-    lowStockItems: 7,
-    outOfStock: 1,
-    totalValue: 389670.25,
-    lastCounted: new Date("2024-10-29T15:45:00Z")
-  },
-  "loc_009": {
-    totalItems: 523,
-    totalSkus: 198,
-    lowStockItems: 8,
-    outOfStock: 3,
-    totalValue: 98450.50,
-    lastCounted: new Date("2024-10-30T13:00:00Z")
-  },
-  "loc_010": {
-    totalItems: 1567,
-    totalSkus: 423,
-    lowStockItems: 13,
-    outOfStock: 6,
-    totalValue: 234780.00,
-    lastCounted: new Date("2024-10-27T10:30:00Z")
-  },
-  "loc_011": {
-    totalItems: 89,
-    totalSkus: 45,
-    lowStockItems: 2,
-    outOfStock: 0,
-    totalValue: 15670.00,
-    lastCounted: new Date("2024-10-25T09:00:00Z")
-  },
-  "loc_012": {
-    totalItems: 812,
-    totalSkus: 267,
-    lowStockItems: 10,
-    outOfStock: 5,
-    totalValue: 145890.75,
-    lastCounted: new Date("2024-10-31T08:30:00Z")
-  },
-  "loc_013": {
-    totalItems: 3456,
-    totalSkus: 645,
-    lowStockItems: 9,
-    outOfStock: 2,
-    totalValue: 467230.50,
-    lastCounted: new Date("2024-10-28T14:00:00Z")
-  },
-  "loc_014": {
-    totalItems: 0,
-    totalSkus: 0,
-    lowStockItems: 0,
-    outOfStock: 0,
-    totalValue: 0,
-    lastCounted: new Date("2024-06-15T16:00:00Z")
-  },
-  "loc_015": {
-    totalItems: 634,
-    totalSkus: 221,
-    lowStockItems: 7,
-    outOfStock: 3,
-    totalValue: 112340.25,
-    lastCounted: new Date("2024-10-29T11:30:00Z")
-  },
-  "loc_016": {
-    totalItems: 1923,
-    totalSkus: 467,
-    lowStockItems: 14,
-    outOfStock: 4,
-    totalValue: 278920.00,
-    lastCounted: new Date("2024-10-28T15:00:00Z")
-  },
-  "loc_017": {
-    totalItems: 2789,
-    totalSkus: 534,
-    lowStockItems: 6,
-    outOfStock: 1,
-    totalValue: 367890.75,
-    lastCounted: new Date("2024-10-30T12:45:00Z")
-  },
-  "loc_018": {
-    totalItems: 0,
-    totalSkus: 0,
-    lowStockItems: 0,
-    outOfStock: 0,
-    totalValue: 0,
-    lastCounted: new Date("2024-03-10T17:00:00Z")
-  }
-};
 
 export const locationTypes = [
   { label: "Warehouse", value: "warehouse" },

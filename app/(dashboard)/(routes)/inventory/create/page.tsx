@@ -14,8 +14,8 @@ export default function NewInventoryPage() {
         <ArrowLeft /> Back to Inventory
       </Link>
       <div>
-        <h2 className="text-xl md:text-3xl font-medium md:font-bold">Create Item</h2>
-        <p className="text-xl md:text-3xl font-medium md:font-bold">
+        <h2 className="page-title">Create Item</h2>
+        <p className="page-title">
           Add a new item to your inventory
         </p>
       </div>

@@ -7,7 +7,7 @@ export const navGroup = [
     items: [
       {
         title: "Overview",
-        url: "/",
+        url: "/dashboard",
         icon: LayoutDashboard,
       },
       {
@@ -26,8 +26,8 @@ export const navGroup = [
         icon: Truck,
       },
       {
-        title: "Users",
-        url: "/users",
+        title: "Employees",
+        url: "/employees",
         icon: User2,
       },
       {

@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { Location } from "@/types/api";
 import useDialogState from "@/hooks/use-dialog-state";
 
-type LocationDialogType = "delete" | "import";
+type LocationDialogType = "delete";
 
 interface LocationContextType {
   open: LocationDialogType | null;
